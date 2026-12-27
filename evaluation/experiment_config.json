@@ -1,0 +1,67 @@
+{
+    "experiment_name": "DocuTrust_Visual_Forensics_Comparison_v1",
+    "task": "Binary document tampering segmentation",
+    "dataset": {
+        "name": "AIForge_v2 + RTM",
+        "training_samples": 7017,
+        "validation_samples": 1239,
+        "official_test_samples": 3809,
+        "image_size": 512,
+        "mask_values": {
+            "genuine": 0,
+            "tampered": 1
+        }
+    },
+    "models": {
+        "unet": {
+            "architecture": "U-Net",
+            "encoder": "ResNet34",
+            "input_channels": 3,
+            "output_channels": 1
+        },
+        "segformer": {
+            "architecture": "SegFormer",
+            "backbone": "MiT-B0",
+            "input_channels": 3,
+            "output_channels": 2
+        }
+    },
+    "evaluation": {
+        "threshold": 0.5,
+        "threshold_selection": "Validation set only",
+        "test_set_usage": "Final evaluation only",
+        "metrics": [
+            "dice",
+            "iou",
+            "precision",
+            "recall",
+            "f1",
+            "pixel_fpr",
+            "genuine_document_fpr"
+        ],
+        "report_per_dataset": true,
+        "report_per_category": true
+    },
+    "robustness_tests": {
+        "blur": [
+            3,
+            5,
+            7
+        ],
+        "jpeg_quality": [
+            75,
+            40,
+            25
+        ],
+        "resize_scale": [
+            0.75,
+            0.5,
+            0.25
+        ],
+        "gaussian_noise_std": [
+            5,
+            15,
+            25
+        ]
+    }
+}

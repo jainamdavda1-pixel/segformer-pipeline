@@ -1,0 +1,62 @@
+{
+  "module": "DocuTrust Visual Forensics",
+  "version": "1.0",
+  "entry_point": "visual_forensics.analyze(document_path)",
+  "input": {
+    "document_path": "string",
+    "supported_formats": [
+      "JPEG",
+      "PNG",
+      "TIFF",
+      "BMP"
+    ],
+    "maximum_file_size_mb": 20,
+    "maximum_image_pixels": 40000000
+  },
+  "output": {
+    "status": "success | error",
+    "assessment": "suspicious_regions_detected | inconclusive",
+    "model": "SegFormer-B0 (primary); U-Net retained as comparison baseline",
+    "model_version": "string",
+    "model_is_real": "boolean",
+    "confidence": "optional numeric value",
+    "localisation": {
+      "region_count": "integer",
+      "regions": [
+        {
+          "bbox": "x1, y1, x2, y2",
+          "area": "pixel count",
+          "centroid": "x, y"
+        }
+      ]
+    },
+    "artifacts": {
+      "probability_map": "original-resolution numeric probability array",
+      "binary_mask": "original-resolution binary mask",
+      "binary_mask_model_size": "512x512 binary model mask",
+      "heatmap": "original-resolution RGB heatmap",
+      "overlay": "original-resolution RGB overlay"
+    },
+    "limitations": [
+      "list of strings"
+    ],
+    "warnings": [
+      "list of strings"
+    ]
+  },
+  "important_rules": [
+    "Visual predictions alone do not establish document fraud.",
+    "An unverified model must not be presented as a trained detector.",
+    "Low-confidence or ambiguous outcomes should be treated as inconclusive.",
+    "The backend must not interpret a suspicious region as proof of forgery.",
+    "No detected regions must be reported as inconclusive, not as proof of authenticity."
+  ],
+  "selected_model": {
+    "name": "SegFormer-B0",
+    "checkpoint": "checkpoints/segformer_best.pth",
+    "checkpoint_epoch": 10,
+    "threshold": 0.5,
+    "reported_test_global_dice": 0.31515117595,
+    "reported_document_level_genuine_fpr": 0.578525
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "default_model": "segformer",
+  "models": {
+    "segformer": {
+      "architecture": "segformer",
+      "model_name": "SegFormer-B0",
+      "version": "segformer_b0_epoch10",
+      "checkpoint_path": "checkpoints/segformer_best.pth",
+      "experiment": "segformer_b0_v1",
+      "input_size": 512,
+      "output_channels": 2,
+      "threshold": 0.5,
+      "status": "active",
+      "best_validation_dice": 0.3663550664737962,
+      "test_global_dice": 0.31515117595,
+      "test_genuine_document_fpr": 0.5870546914,
+      "document_level_genuine_fpr": 0.578525
+    },
+    "unet": {
+      "architecture": "unet",
+      "model_name": "U-Net-ResNet34",
+      "version": "unet_resnet34_epoch14",
+      "checkpoint_path": null,
+      "experiment": "unet_formal_v1",
+      "input_size": 512,
+      "output_channels": 1,
+      "threshold": 0.5,
+      "status": "comparison_only",
+      "best_validation_dice": 0.34144450674244653,
+      "test_global_dice": 0.2709705984,
+      "test_genuine_document_fpr": 0.9036628199
+    }
+  }
+}

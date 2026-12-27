@@ -1,0 +1,45 @@
+{
+    "status": "success",
+    "assessment": "suspicious_regions_detected",
+    "model": "unet",
+    "model_is_real": true,
+    "threshold": 0.5,
+    "document": {
+        "width": 1200,
+        "height": 1600,
+        "format": "PNG"
+    },
+    "localisation": {
+        "number_of_regions": 1,
+        "regions": [
+            {
+                "region_id": 1,
+                "bbox_model": {
+                    "x": 120,
+                    "y": 100,
+                    "width": 130,
+                    "height": 80
+                },
+                "bbox_original": {
+                    "x": 281,
+                    "y": 312,
+                    "width": 305,
+                    "height": 250
+                },
+                "area_pixels": 10400,
+                "area_percentage": 3.9673,
+                "centroid_model": {
+                    "x": 184.5,
+                    "y": 139.5
+                }
+            }
+        ],
+        "total_suspicious_pixels": 10400,
+        "total_mask_pixels": 262144,
+        "total_suspicious_percentage": 3.9673
+    },
+    "limitations": [
+        "Predictions require independent validation.",
+        "Visual predictions alone do not establish document fraud."
+    ]
+}

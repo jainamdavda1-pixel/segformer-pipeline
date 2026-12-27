@@ -1,0 +1,1 @@
+"""DocuTrust model registry package."""

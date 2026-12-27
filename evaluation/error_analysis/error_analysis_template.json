@@ -1,0 +1,40 @@
+{
+  "created_at_utc": "2026-12-27T10:50:44.107033+00:00",
+  "status": "template_only_no_model_results",
+  "models": [
+    "unet",
+    "segformer"
+  ],
+  "categories": {
+    "false_positive": {
+      "description": "Genuine pixels incorrectly predicted as tampered",
+      "analysis": "Investigate document texture, text boundaries and noise"
+    },
+    "false_negative": {
+      "description": "Tampered pixels missed by the model",
+      "analysis": "Investigate small edits, low contrast and subtle alterations"
+    },
+    "incorrect_localisation": {
+      "description": "Detected region does not align with ground-truth mask",
+      "analysis": "Compare predicted and ground-truth bounding boxes and masks"
+    },
+    "excessive_detection": {
+      "description": "Model marks unusually large genuine regions as suspicious",
+      "analysis": "Investigate false-positive area and genuine-document FPR"
+    }
+  },
+  "sample_record_fields": [
+    "sample_id",
+    "dataset",
+    "category",
+    "model",
+    "ground_truth_path",
+    "prediction_path",
+    "overlay_path",
+    "dice",
+    "iou",
+    "false_positive_pixels",
+    "false_negative_pixels",
+    "observations"
+  ]
+}

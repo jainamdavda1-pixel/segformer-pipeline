@@ -1,0 +1,179 @@
+{
+  "document_path": "robustness/sample_tests/blur_5.png",
+  "model": "SegFormer-B0",
+  "model_version": "segformer_b0_epoch10",
+  "model_is_real": true,
+  "device": "mps",
+  "threshold": 0.5,
+  "inference_seconds": 0.5322,
+  "assessment": "suspicious_regions_detected",
+  "number_of_regions": 5,
+  "localisation": {
+    "number_of_regions": 5,
+    "regions": [
+      {
+        "region_id": 1,
+        "bbox_model": {
+          "x": 39,
+          "y": 29,
+          "width": 50,
+          "height": 11
+        },
+        "bbox_original": {
+          "x": 91,
+          "y": 91,
+          "width": 117,
+          "height": 34
+        },
+        "area_pixels": 412,
+        "area_percentage": 0.1572,
+        "centroid_model": {
+          "x": 64.02,
+          "y": 33.97
+        },
+        "confidence": {
+          "mean_probability": 0.759,
+          "max_probability": 0.9708
+        }
+      },
+      {
+        "region_id": 2,
+        "bbox_model": {
+          "x": 93,
+          "y": 63,
+          "width": 14,
+          "height": 7
+        },
+        "bbox_original": {
+          "x": 218,
+          "y": 197,
+          "width": 33,
+          "height": 22
+        },
+        "area_pixels": 72,
+        "area_percentage": 0.0275,
+        "centroid_model": {
+          "x": 100.21,
+          "y": 65.99
+        },
+        "confidence": {
+          "mean_probability": 0.7124,
+          "max_probability": 0.9007
+        }
+      },
+      {
+        "region_id": 3,
+        "bbox_model": {
+          "x": 42,
+          "y": 65,
+          "width": 6,
+          "height": 3
+        },
+        "bbox_original": {
+          "x": 98,
+          "y": 203,
+          "width": 14,
+          "height": 9
+        },
+        "area_pixels": 14,
+        "area_percentage": 0.0053,
+        "centroid_model": {
+          "x": 44.21,
+          "y": 65.86
+        },
+        "confidence": {
+          "mean_probability": 0.5598,
+          "max_probability": 0.6328
+        }
+      },
+      {
+        "region_id": 4,
+        "bbox_model": {
+          "x": 67,
+          "y": 95,
+          "width": 29,
+          "height": 8
+        },
+        "bbox_original": {
+          "x": 157,
+          "y": 297,
+          "width": 68,
+          "height": 25
+        },
+        "area_pixels": 140,
+        "area_percentage": 0.0534,
+        "centroid_model": {
+          "x": 83.21,
+          "y": 98.09
+        },
+        "confidence": {
+          "mean_probability": 0.6902,
+          "max_probability": 0.9112
+        }
+      },
+      {
+        "region_id": 5,
+        "bbox_model": {
+          "x": 42,
+          "y": 97,
+          "width": 9,
+          "height": 5
+        },
+        "bbox_original": {
+          "x": 98,
+          "y": 303,
+          "width": 21,
+          "height": 16
+        },
+        "area_pixels": 28,
+        "area_percentage": 0.0107,
+        "centroid_model": {
+          "x": 45.54,
+          "y": 98.46
+        },
+        "confidence": {
+          "mean_probability": 0.5661,
+          "max_probability": 0.6539
+        }
+      }
+    ],
+    "total_suspicious_pixels": 666,
+    "total_mask_pixels": 262144,
+    "total_suspicious_percentage": 0.2541
+  },
+  "numerical_checks": {
+    "prob_512_shape": [
+      512,
+      512
+    ],
+    "mask_512_shape": [
+      512,
+      512
+    ],
+    "prob_orig_shape": [
+      1600,
+      1200
+    ],
+    "mask_orig_shape": [
+      1600,
+      1200
+    ],
+    "prob_finite": true,
+    "prob_range_valid": true,
+    "mask_binary_only": true,
+    "bboxes_within_bounds": true,
+    "prob_min": 5.8e-05,
+    "prob_max": 0.970758,
+    "prob_mean": 0.004789
+  },
+  "warnings": [
+    "Research prototype: not validated for production or standalone authenticity decisions."
+  ],
+  "limitations": [
+    "Visual predictions alone do not establish document fraud or authenticity.",
+    "The selected SegFormer-B0 achieved test global Dice 0.3152 on the combined test set.",
+    "The selected model falsely flagged approximately 57.85% of genuine test documents at threshold 0.5 in document-level evaluation.",
+    "A no-region result is inconclusive and must not be interpreted as proof of authenticity.",
+    "Predictions are limited to the visual evidence represented by the training data."
+  ]
+}

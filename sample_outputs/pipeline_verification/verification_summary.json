@@ -1,0 +1,533 @@
+{
+  "checkpoint": {
+    "path": "/Users/jainamdavda/Downloads/DocuTrust_Visual_Forensics/checkpoints/segformer_best.pth",
+    "exists": true,
+    "size_mb": 42.77,
+    "keys": [
+      "epoch",
+      "model_state_dict",
+      "optimizer_state_dict",
+      "scaler_state_dict",
+      "best_val_dice",
+      "epochs_without_improvement",
+      "history"
+    ],
+    "model_state_dict_entries": 208,
+    "epoch": 10,
+    "best_val_dice": 0.3663550664737962,
+    "num_labels": 2,
+    "id2label": {
+      "0": "non_tampered",
+      "1": "tampered"
+    },
+    "eval_mode": true,
+    "strict_load_passed": true
+  },
+  "preprocessing": {
+    "image_size": 512,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "model_input_shape": [
+      3,
+      512,
+      512
+    ],
+    "model_input_dtype": "float32",
+    "min_val": -1.587,
+    "max_val": 2.64,
+    "original_dimensions": [
+      1200,
+      1600
+    ]
+  },
+  "selected_device": "mps",
+  "documents": [
+    {
+      "document_path": "sample_inputs/sample_document.png",
+      "model": "SegFormer-B0",
+      "model_version": "segformer_b0_epoch10",
+      "model_is_real": true,
+      "device": "mps",
+      "threshold": 0.5,
+      "inference_seconds": 1.4942,
+      "assessment": "suspicious_regions_detected",
+      "number_of_regions": 3,
+      "localisation": {
+        "number_of_regions": 3,
+        "regions": [
+          {
+            "region_id": 1,
+            "bbox_model": {
+              "x": 38,
+              "y": 29,
+              "width": 51,
+              "height": 12
+            },
+            "bbox_original": {
+              "x": 89,
+              "y": 91,
+              "width": 120,
+              "height": 38
+            },
+            "area_pixels": 514,
+            "area_percentage": 0.1961,
+            "centroid_model": {
+              "x": 63.18,
+              "y": 34.47
+            },
+            "confidence": {
+              "mean_probability": 0.8538,
+              "max_probability": 0.9902
+            }
+          },
+          {
+            "region_id": 2,
+            "bbox_model": {
+              "x": 41,
+              "y": 63,
+              "width": 66,
+              "height": 8
+            },
+            "bbox_original": {
+              "x": 96,
+              "y": 197,
+              "width": 155,
+              "height": 25
+            },
+            "area_pixels": 294,
+            "area_percentage": 0.1122,
+            "centroid_model": {
+              "x": 74.83,
+              "y": 66.32
+            },
+            "confidence": {
+              "mean_probability": 0.7055,
+              "max_probability": 0.9355
+            }
+          },
+          {
+            "region_id": 3,
+            "bbox_model": {
+              "x": 42,
+              "y": 94,
+              "width": 54,
+              "height": 10
+            },
+            "bbox_original": {
+              "x": 98,
+              "y": 294,
+              "width": 127,
+              "height": 31
+            },
+            "area_pixels": 409,
+            "area_percentage": 0.156,
+            "centroid_model": {
+              "x": 70.62,
+              "y": 98.76
+            },
+            "confidence": {
+              "mean_probability": 0.7854,
+              "max_probability": 0.9641
+            }
+          }
+        ],
+        "total_suspicious_pixels": 1217,
+        "total_mask_pixels": 262144,
+        "total_suspicious_percentage": 0.4642
+      },
+      "numerical_checks": {
+        "prob_512_shape": [
+          512,
+          512
+        ],
+        "mask_512_shape": [
+          512,
+          512
+        ],
+        "prob_orig_shape": [
+          1600,
+          1200
+        ],
+        "mask_orig_shape": [
+          1600,
+          1200
+        ],
+        "prob_finite": true,
+        "prob_range_valid": true,
+        "mask_binary_only": true,
+        "bboxes_within_bounds": true,
+        "prob_min": 4.4e-05,
+        "prob_max": 0.99018,
+        "prob_mean": 0.005658
+      },
+      "warnings": [
+        "Research prototype: not validated for production or standalone authenticity decisions."
+      ],
+      "limitations": [
+        "Visual predictions alone do not establish document fraud or authenticity.",
+        "The selected SegFormer-B0 achieved test global Dice 0.3152 on the combined test set.",
+        "The selected model falsely flagged approximately 57.85% of genuine test documents at threshold 0.5 in document-level evaluation.",
+        "A no-region result is inconclusive and must not be interpreted as proof of authenticity.",
+        "Predictions are limited to the visual evidence represented by the training data."
+      ]
+    },
+    {
+      "document_path": "robustness/sample_tests/blur_5.png",
+      "model": "SegFormer-B0",
+      "model_version": "segformer_b0_epoch10",
+      "model_is_real": true,
+      "device": "mps",
+      "threshold": 0.5,
+      "inference_seconds": 0.5322,
+      "assessment": "suspicious_regions_detected",
+      "number_of_regions": 5,
+      "localisation": {
+        "number_of_regions": 5,
+        "regions": [
+          {
+            "region_id": 1,
+            "bbox_model": {
+              "x": 39,
+              "y": 29,
+              "width": 50,
+              "height": 11
+            },
+            "bbox_original": {
+              "x": 91,
+              "y": 91,
+              "width": 117,
+              "height": 34
+            },
+            "area_pixels": 412,
+            "area_percentage": 0.1572,
+            "centroid_model": {
+              "x": 64.02,
+              "y": 33.97
+            },
+            "confidence": {
+              "mean_probability": 0.759,
+              "max_probability": 0.9708
+            }
+          },
+          {
+            "region_id": 2,
+            "bbox_model": {
+              "x": 93,
+              "y": 63,
+              "width": 14,
+              "height": 7
+            },
+            "bbox_original": {
+              "x": 218,
+              "y": 197,
+              "width": 33,
+              "height": 22
+            },
+            "area_pixels": 72,
+            "area_percentage": 0.0275,
+            "centroid_model": {
+              "x": 100.21,
+              "y": 65.99
+            },
+            "confidence": {
+              "mean_probability": 0.7124,
+              "max_probability": 0.9007
+            }
+          },
+          {
+            "region_id": 3,
+            "bbox_model": {
+              "x": 42,
+              "y": 65,
+              "width": 6,
+              "height": 3
+            },
+            "bbox_original": {
+              "x": 98,
+              "y": 203,
+              "width": 14,
+              "height": 9
+            },
+            "area_pixels": 14,
+            "area_percentage": 0.0053,
+            "centroid_model": {
+              "x": 44.21,
+              "y": 65.86
+            },
+            "confidence": {
+              "mean_probability": 0.5598,
+              "max_probability": 0.6328
+            }
+          },
+          {
+            "region_id": 4,
+            "bbox_model": {
+              "x": 67,
+              "y": 95,
+              "width": 29,
+              "height": 8
+            },
+            "bbox_original": {
+              "x": 157,
+              "y": 297,
+              "width": 68,
+              "height": 25
+            },
+            "area_pixels": 140,
+            "area_percentage": 0.0534,
+            "centroid_model": {
+              "x": 83.21,
+              "y": 98.09
+            },
+            "confidence": {
+              "mean_probability": 0.6902,
+              "max_probability": 0.9112
+            }
+          },
+          {
+            "region_id": 5,
+            "bbox_model": {
+              "x": 42,
+              "y": 97,
+              "width": 9,
+              "height": 5
+            },
+            "bbox_original": {
+              "x": 98,
+              "y": 303,
+              "width": 21,
+              "height": 16
+            },
+            "area_pixels": 28,
+            "area_percentage": 0.0107,
+            "centroid_model": {
+              "x": 45.54,
+              "y": 98.46
+            },
+            "confidence": {
+              "mean_probability": 0.5661,
+              "max_probability": 0.6539
+            }
+          }
+        ],
+        "total_suspicious_pixels": 666,
+        "total_mask_pixels": 262144,
+        "total_suspicious_percentage": 0.2541
+      },
+      "numerical_checks": {
+        "prob_512_shape": [
+          512,
+          512
+        ],
+        "mask_512_shape": [
+          512,
+          512
+        ],
+        "prob_orig_shape": [
+          1600,
+          1200
+        ],
+        "mask_orig_shape": [
+          1600,
+          1200
+        ],
+        "prob_finite": true,
+        "prob_range_valid": true,
+        "mask_binary_only": true,
+        "bboxes_within_bounds": true,
+        "prob_min": 5.8e-05,
+        "prob_max": 0.970758,
+        "prob_mean": 0.004789
+      },
+      "warnings": [
+        "Research prototype: not validated for production or standalone authenticity decisions."
+      ],
+      "limitations": [
+        "Visual predictions alone do not establish document fraud or authenticity.",
+        "The selected SegFormer-B0 achieved test global Dice 0.3152 on the combined test set.",
+        "The selected model falsely flagged approximately 57.85% of genuine test documents at threshold 0.5 in document-level evaluation.",
+        "A no-region result is inconclusive and must not be interpreted as proof of authenticity.",
+        "Predictions are limited to the visual evidence represented by the training data."
+      ]
+    },
+    {
+      "document_path": "robustness/sample_tests/jpeg_40.png",
+      "model": "SegFormer-B0",
+      "model_version": "segformer_b0_epoch10",
+      "model_is_real": true,
+      "device": "mps",
+      "threshold": 0.5,
+      "inference_seconds": 0.5042,
+      "assessment": "suspicious_regions_detected",
+      "number_of_regions": 3,
+      "localisation": {
+        "number_of_regions": 3,
+        "regions": [
+          {
+            "region_id": 1,
+            "bbox_model": {
+              "x": 38,
+              "y": 28,
+              "width": 51,
+              "height": 13
+            },
+            "bbox_original": {
+              "x": 89,
+              "y": 88,
+              "width": 120,
+              "height": 41
+            },
+            "area_pixels": 546,
+            "area_percentage": 0.2083,
+            "centroid_model": {
+              "x": 63.09,
+              "y": 34.21
+            },
+            "confidence": {
+              "mean_probability": 0.8637,
+              "max_probability": 0.9909
+            }
+          },
+          {
+            "region_id": 2,
+            "bbox_model": {
+              "x": 40,
+              "y": 63,
+              "width": 68,
+              "height": 8
+            },
+            "bbox_original": {
+              "x": 94,
+              "y": 197,
+              "width": 159,
+              "height": 25
+            },
+            "area_pixels": 332,
+            "area_percentage": 0.1266,
+            "centroid_model": {
+              "x": 74.69,
+              "y": 66.39
+            },
+            "confidence": {
+              "mean_probability": 0.7116,
+              "max_probability": 0.9323
+            }
+          },
+          {
+            "region_id": 3,
+            "bbox_model": {
+              "x": 41,
+              "y": 94,
+              "width": 55,
+              "height": 10
+            },
+            "bbox_original": {
+              "x": 96,
+              "y": 294,
+              "width": 129,
+              "height": 31
+            },
+            "area_pixels": 383,
+            "area_percentage": 0.1461,
+            "centroid_model": {
+              "x": 71.3,
+              "y": 98.64
+            },
+            "confidence": {
+              "mean_probability": 0.7678,
+              "max_probability": 0.9587
+            }
+          }
+        ],
+        "total_suspicious_pixels": 1261,
+        "total_mask_pixels": 262144,
+        "total_suspicious_percentage": 0.481
+      },
+      "numerical_checks": {
+        "prob_512_shape": [
+          512,
+          512
+        ],
+        "mask_512_shape": [
+          512,
+          512
+        ],
+        "prob_orig_shape": [
+          1600,
+          1200
+        ],
+        "mask_orig_shape": [
+          1600,
+          1200
+        ],
+        "prob_finite": true,
+        "prob_range_valid": true,
+        "mask_binary_only": true,
+        "bboxes_within_bounds": true,
+        "prob_min": 7.7e-05,
+        "prob_max": 0.99093,
+        "prob_mean": 0.006042
+      },
+      "warnings": [
+        "Research prototype: not validated for production or standalone authenticity decisions."
+      ],
+      "limitations": [
+        "Visual predictions alone do not establish document fraud or authenticity.",
+        "The selected SegFormer-B0 achieved test global Dice 0.3152 on the combined test set.",
+        "The selected model falsely flagged approximately 57.85% of genuine test documents at threshold 0.5 in document-level evaluation.",
+        "A no-region result is inconclusive and must not be interpreted as proof of authenticity.",
+        "Predictions are limited to the visual evidence represented by the training data."
+      ]
+    }
+  ],
+  "empty_mask_check": {
+    "analyze_threshold_1_assessment": "inconclusive",
+    "analyze_threshold_1_regions": 0,
+    "direct_empty_loc_regions": 0,
+    "not_labeled_genuine": true
+  },
+  "error_handling": {
+    "missing_file": {
+      "raised": true,
+      "type": "ValueError",
+      "message": "['File does not exist.']"
+    },
+    "invalid_empty_file": {
+      "raised": true,
+      "type": "ValueError",
+      "message": "[\"Invalid or corrupted image: cannot identify image file '/var/folders/h_/qp5_7fz53s76fb9_sdr4jgyr0000gn/T/tmpm13ywjqu/empty.png'\"]"
+    },
+    "corrupted_image": {
+      "raised": true,
+      "type": "ValueError",
+      "message": "[\"Invalid or corrupted image: cannot identify image file '/var/folders/h_/qp5_7fz53s76fb9_sdr4jgyr0000gn/T/tmpm13ywjqu/corrupt.png'\"]"
+    },
+    "unsupported_extension": {
+      "raised": true,
+      "type": "ValueError",
+      "message": "[\"Invalid or corrupted image: cannot identify image file '/var/folders/h_/qp5_7fz53s76fb9_sdr4jgyr0000gn/T/tmpm13ywjqu/doc.txt'\"]"
+    },
+    "grayscale_image": {
+      "passed": true,
+      "shape_512": [
+        512,
+        512
+      ]
+    },
+    "rgba_image": {
+      "passed": true,
+      "shape_512": [
+        512,
+        512
+      ]
+    }
+  }
+}

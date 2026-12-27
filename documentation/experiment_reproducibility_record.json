@@ -1,0 +1,82 @@
+{
+  "project": "DocuTrust",
+  "module": "Visual Forensics",
+  "experiment": "DocuTrust_Visual_Forensics_Comparison_v1",
+  "created_at_utc": "2026-12-27T10:51:15.068573+00:00",
+  "environment": {
+    "python_version": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "dataset": {
+    "name": "AIForge_v2 + RTM",
+    "training_samples": 7017,
+    "validation_samples": 1239,
+    "official_test_samples": 3809,
+    "input_resolution": "512x512",
+    "mask_mapping": {
+      "0": "non_tampered",
+      "1": "tampered"
+    }
+  },
+  "models": {
+    "unet": "U-Net with ResNet34 encoder",
+    "segformer": "SegFormer with MiT-B0 backbone"
+  },
+  "evaluation": {
+    "initial_threshold": 0.5,
+    "threshold_selection": "Validation only",
+    "official_test_usage": "Final evaluation only",
+    "random_seed": 42
+  },
+  "robustness_conditions": {
+    "blur_kernel": [
+      3,
+      5,
+      7
+    ],
+    "jpeg_quality": [
+      75,
+      40,
+      25
+    ],
+    "resize_scale": [
+      0.75,
+      0.5,
+      0.25
+    ],
+    "gaussian_noise_std": [
+      5,
+      15,
+      25
+    ]
+  },
+  "training_status_at_record_creation": {
+    "unet_epochs_completed": 14,
+    "segformer_epochs_completed": 11,
+    "selected_segformer_checkpoint_epoch": 10,
+    "status": "Training completed; SegFormer-B0 selected as primary visual-forensics model."
+  },
+  "limitations": [
+    "RTM inpainting mask alignment requires further investigation.",
+    "Robustness tests use synthetic image degradation.",
+    "Pixel-level detection does not establish document authenticity.",
+    "Near-duplicate checking has not been exhaustively performed.",
+    "SegFormer document-level false-positive rate remains high; outputs are advisory only."
+  ],
+  "model_selection": {
+    "primary": "SegFormer-B0",
+    "reason": "Higher combined test Dice and precision, and lower genuine-document false-positive rate than U-Net at threshold 0.5.",
+    "unet_role": "Comparison baseline",
+    "deployment_status": "Research prototype; not production-ready."
+  },
+  "final_test_results": {
+    "segformer_global_pixel_dice": 0.31515117595,
+    "segformer_global_pixel_iou": 0.1870501207,
+    "segformer_global_pixel_precision": 0.379631328,
+    "segformer_global_pixel_recall": 0.2693946561,
+    "segformer_genuine_document_fpr_original_aggregate": 0.5870546914,
+    "segformer_genuine_document_fpr_document_level_rerun": 0.578525,
+    "unet_global_pixel_dice": 0.2709705984,
+    "unet_genuine_document_fpr_original_aggregate": 0.9036628199
+  }
+}
