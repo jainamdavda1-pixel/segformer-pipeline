@@ -31,9 +31,17 @@ def validate_document_image(image_path):
         "errors": []
     }
 
-    # 1. Check file existence
+    # 1. Check file existence and explicit PDF rejection
     if not os.path.isfile(image_path):
         result["errors"].append("File does not exist.")
+        return result
+
+    if str(image_path).lower().endswith(".pdf"):
+        result["errors"].append(
+            "PDF files are not directly supported by the image model. "
+            "Render each PDF page to an image (PNG, JPEG, TIFF, or BMP) before inference, "
+            "preserving page numbers and dimensions."
+        )
         return result
 
     # 2. Check file size

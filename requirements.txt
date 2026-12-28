@@ -1,9 +1,9 @@
-# Tested model family/runtime dependencies for Apple Silicon macOS (MPS/CPU) and Linux/CUDA.
-# Install a PyTorch build suitable for your hardware first (standard macOS wheels include MPS support).
-torch>=2.1
-torchvision>=0.16
-transformers>=4.40,<5
-segmentation-models-pytorch>=0.3.3
-numpy>=1.24
-Pillow>=10
-opencv-python-headless>=4.8
+# Pinned tested runtime dependencies (Apple Silicon macOS Python 3.15.3; compatible with Linux/CUDA).
+# For CUDA on Linux, install the matching PyTorch wheel from pytorch.org before installing the rest.
+torch==2.16.0
+torchvision==0.29.2
+transformers==4.57.6
+segmentation-models-pytorch==0.6.0
+numpy==2.5.5
+Pillow==13.0.0
+opencv-python-headless==5.1.0.95

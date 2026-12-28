@@ -75,15 +75,17 @@ def localise_suspicious_regions(
 
         center_x, center_y = centroids[label_id]
 
-        # Map coordinates back to original image dimensions
+        # Map coordinates back to original image dimensions (clamped to [0, width] x [0, height])
         scale_x = original_width / mask_width
         scale_y = original_height / mask_height
 
-        x_original = round(x * scale_x)
-        y_original = round(y * scale_y)
+        x1_orig = max(0, min(original_width, int(round(x * scale_x))))
+        y1_orig = max(0, min(original_height, int(round(y * scale_y))))
+        x2_orig = max(x1_orig, min(original_width, int(round((x + width) * scale_x))))
+        y2_orig = max(y1_orig, min(original_height, int(round((y + height) * scale_y))))
 
-        width_original = round(width * scale_x)
-        height_original = round(height * scale_y)
+        width_original = x2_orig - x1_orig
+        height_original = y2_orig - y1_orig
 
         region = {
             "region_id": len(regions) + 1,
@@ -96,11 +98,13 @@ def localise_suspicious_regions(
             },
 
             "bbox_original": {
-                "x": x_original,
-                "y": y_original,
+                "x": x1_orig,
+                "y": y1_orig,
                 "width": width_original,
                 "height": height_original
             },
+
+            "bbox_xyxy": [x1_orig, y1_orig, x2_orig, y2_orig],
 
             "area_pixels": int(area),
 

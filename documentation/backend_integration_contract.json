@@ -1,59 +1,85 @@
 {
-  "module": "DocuTrust Visual Forensics",
-  "version": "1.0",
-  "entry_point": "visual_forensics.analyze(document_path)",
-  "input": {
-    "document_path": "string",
-    "supported_formats": [
-      "JPEG",
-      "PNG",
-      "TIFF",
-      "BMP"
-    ],
-    "maximum_file_size_mb": 20,
-    "maximum_image_pixels": 40000000
+  "module": "visual_forensics",
+  "module_version": "1.0.0",
+  "entry_points": {
+    "evidence_api": "visual_forensics.analyze_for_evidence(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True)",
+    "full_api": "visual_forensics.analyze(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True, include_evidence=False)"
   },
-  "output": {
+  "input": {
+    "document_path": "string (path to rendered image; PDFs must be rendered to images per page first)",
+    "document_id": "optional string identifier",
+    "page": "integer >= 1 (default 1)",
+    "output_dir": "optional directory path for saving visual artifacts",
+    "generate_artifacts": "boolean (default true)",
+    "supported_formats": ["JPEG", "PNG", "TIFF", "BMP"],
+    "maximum_file_size_mb": 20,
+    "maximum_image_pixels": 40000000,
+    "minimum_dimension_px": 100
+  },
+  "coordinate_convention": {
+    "format": "[x1, y1, x2, y2]",
+    "origin": "top-left (0, 0) of original document image",
+    "bounds": "0 <= x1 <= x2 <= original_width, 0 <= y1 <= y2 <= original_height",
+    "units": "pixels in original document image dimensions"
+  },
+  "evidence_response_schema": {
+    "module": "visual_forensics",
     "status": "success | error",
+    "document_id": "string",
+    "module_version": "1.0.0",
+    "model": {
+      "name": "SegFormer-B0",
+      "version": "segformer_b0_epoch10",
+      "is_trained_model": "boolean",
+      "threshold": 0.5,
+      "device": "cuda | mps | cpu"
+    },
     "assessment": "suspicious_regions_detected | inconclusive",
-    "model": "SegFormer-B0 (primary); U-Net retained as comparison baseline",
-    "model_version": "string",
-    "model_is_real": "boolean",
-    "confidence": "optional numeric value",
-    "localisation": {
-      "region_count": "integer",
-      "regions": [
-        {
-          "bbox": "x1, y1, x2, y2",
-          "area": "pixel count",
-          "centroid": "x, y"
-        }
-      ]
-    },
-    "artifacts": {
-      "probability_map": "original-resolution numeric probability array",
-      "binary_mask": "original-resolution binary mask",
-      "binary_mask_model_size": "512x512 binary model mask",
-      "heatmap": "original-resolution RGB heatmap",
-      "overlay": "original-resolution RGB overlay"
-    },
-    "limitations": [
-      "list of strings"
+    "findings": [
+      {
+        "evidence_id": "VIS-001",
+        "type": "suspicious_visual_region",
+        "description": "string",
+        "page": "integer >= 1",
+        "bbox": ["x1", "y1", "x2", "y2"],
+        "confidence": "float in [0, 1] (uncalibrated region-level mean probability)",
+        "max_probability": "float in [0, 1] (optional)",
+        "area_percentage": "float in [0, 100] (optional)",
+        "source": "segformer_b0 | unet_resnet34",
+        "limitations": "string"
+      }
     ],
-    "warnings": [
-      "list of strings"
-    ]
+    "errors": [
+      {
+        "code": "string",
+        "message": "string",
+        "page": "integer"
+      }
+    ],
+    "artifacts": {
+      "storage_dir": "string",
+      "files": {
+        "original_document": {"filename": "string", "relative_path": "string", "path": "string", "format": "string", "size_bytes": "int"},
+        "probability_map": {"filename": "string", "relative_path": "string", "path": "string", "format": "NPY", "size_bytes": "int"},
+        "binary_mask": {"filename": "string", "relative_path": "string", "path": "string", "format": "string", "size_bytes": "int"},
+        "heatmap": {"filename": "string", "relative_path": "string", "path": "string", "format": "string", "size_bytes": "int"},
+        "overlay": {"filename": "string", "relative_path": "string", "path": "string", "format": "string", "size_bytes": "int"}
+      }
+    },
+    "limitations": ["list of strings"],
+    "warnings": ["list of strings"]
   },
   "important_rules": [
-    "Visual predictions alone do not establish document fraud.",
-    "An unverified model must not be presented as a trained detector.",
-    "Low-confidence or ambiguous outcomes should be treated as inconclusive.",
-    "The backend must not interpret a suspicious region as proof of forgery.",
-    "No detected regions must be reported as inconclusive, not as proof of authenticity."
+    "Visual predictions alone do not establish document fraud or authenticity.",
+    "Region-level confidence is an uncalibrated model probability, not a calibrated probability of forgery.",
+    "Empty findings (assessment='inconclusive') must never be interpreted as proof of authenticity.",
+    "PDF files must be rendered into page images before calling visual_forensics."
   ],
   "selected_model": {
     "name": "SegFormer-B0",
+    "encoder": "nvidia/mit-b0",
     "checkpoint": "checkpoints/segformer_best.pth",
+    "checkpoint_sha256": "6b826ed48a75e89638c1fa982a8f7d58861dbbd1f0a3db0c445df30aa18a06db",
     "checkpoint_epoch": 10,
     "threshold": 0.5,
     "reported_test_global_dice": 0.31515117595,

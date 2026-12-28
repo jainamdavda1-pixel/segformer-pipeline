@@ -2,10 +2,39 @@
 from inference.visual_forensics import analyze_document
 from inference.response_formatter import create_backend_response
 from inference.runtime import load_default_predictor
+from integration.evidence_adapter import to_error_evidence_response, to_evidence_response
 
 
 def analyze(document_path, **kwargs):
     return analyze_document(document_path, **kwargs)
 
 
-__all__ = ["analyze", "analyze_document", "create_backend_response", "load_default_predictor"]
+def analyze_for_evidence(document_path, document_id=None, page=1, output_dir=None,
+                         generate_artifacts=True, **kwargs):
+    """Run visual forensics and return the shared DocuTrust evidence JSON contract."""
+    try:
+        result = analyze_document(
+            document_path,
+            document_id=document_id,
+            page=page,
+            output_dir=output_dir,
+            generate_artifacts=generate_artifacts,
+            **kwargs,
+        )
+        return to_evidence_response(
+            result,
+            document_id=document_id,
+            page=page,
+            artifacts=result.get("artifacts"),
+        )
+    except Exception as exc:
+        return to_error_evidence_response(exc, document_id=document_id, page=page)
+
+
+__all__ = [
+    "analyze",
+    "analyze_document",
+    "analyze_for_evidence",
+    "create_backend_response",
+    "load_default_predictor",
+]
