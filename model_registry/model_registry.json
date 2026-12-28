@@ -32,8 +32,13 @@
       "test_global_iou": 0.1870501207,
       "test_global_precision": 0.379631328,
       "test_global_recall": 0.2693946561,
-      "test_genuine_document_fpr": 0.5870546914,
-      "document_level_genuine_fpr": 0.578525
+      "evaluation_provenance": {
+        "original_aggregate_genuine_fpr": 0.5870546914,
+        "original_aggregate_source": "Initial combined held-out test evaluation (AIForge_v2 + RTM, 3,809 samples)",
+        "document_level_rerun_genuine_fpr": 0.578525,
+        "document_level_rerun_counts": "1,153 / 1,993 genuine documents falsely flagged at threshold 0.5",
+        "document_level_rerun_source": "Second document-level inference rerun (documentation/experiment_reproducibility_record.json)"
+      }
     },
     "unet": {
       "architecture": "unet",

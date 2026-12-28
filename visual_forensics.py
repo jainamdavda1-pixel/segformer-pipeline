@@ -10,7 +10,7 @@ def analyze(document_path, **kwargs):
 
 
 def analyze_for_evidence(document_path, document_id=None, page=1, output_dir=None,
-                         generate_artifacts=True, **kwargs):
+                         generate_artifacts=True, session_id=None, **kwargs):
     """Run visual forensics and return the shared DocuTrust evidence JSON contract."""
     try:
         result = analyze_document(
@@ -26,6 +26,7 @@ def analyze_for_evidence(document_path, document_id=None, page=1, output_dir=Non
             document_id=document_id,
             page=page,
             artifacts=result.get("artifacts"),
+            session_id=session_id,
         )
     except Exception as exc:
         return to_error_evidence_response(exc, document_id=document_id, page=page)

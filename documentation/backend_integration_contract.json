@@ -2,8 +2,8 @@
   "module": "visual_forensics",
   "module_version": "1.0.0",
   "entry_points": {
-    "evidence_api": "visual_forensics.analyze_for_evidence(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True)",
-    "full_api": "visual_forensics.analyze(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True, include_evidence=False)"
+    "evidence_api": "visual_forensics.analyze_for_evidence(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True, session_id=None)",
+    "full_api": "visual_forensics.analyze(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True, include_evidence=False, session_id=None)"
   },
   "input": {
     "document_path": "string (path to rendered image; PDFs must be rendered to images per page first)",
@@ -35,9 +35,13 @@
       "device": "cuda | mps | cpu"
     },
     "assessment": "suspicious_regions_detected | inconclusive",
+    "evidence_id_convention": {
+      "default": "VIS-P{page:02d}-{region_index:03d} (e.g. VIS-P01-001, VIS-P01-002, VIS-P02-001)",
+      "with_session_id": "VIS-{session_id}-P{page:02d}-{region_index:03d}"
+    },
     "findings": [
       {
-        "evidence_id": "VIS-001",
+        "evidence_id": "VIS-P01-001",
         "type": "suspicious_visual_region",
         "description": "string",
         "page": "integer >= 1",

@@ -36,7 +36,7 @@ def _build_limitations(predictor):
 def analyze_document(document_path, predictor=None, threshold=None, min_region_area=10,
                      model_name=None, device=None, document_id=None, page=1,
                      output_dir=None, generate_artifacts=True, artifact_format="PNG",
-                     include_evidence=False):
+                     include_evidence=False, session_id=None):
     """Run trained visual-forensics inference. Loads registry default SegFormer-B0 if predictor omitted."""
     if predictor is None:
         predictor = load_default_predictor(model_name=model_name, device=device)
@@ -131,6 +131,7 @@ def analyze_document(document_path, predictor=None, threshold=None, min_region_a
             document_id=resolved_doc_id,
             page=page,
             artifacts=result.get("artifacts"),
+            session_id=session_id,
         )
 
     return result

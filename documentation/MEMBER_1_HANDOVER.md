@@ -21,11 +21,12 @@
 
 ## 4. How Member 4 (Evidence Fusion) Should Consume the Output
 Call `analyze_for_evidence(...)` or `integration.evidence_adapter.to_evidence_response(...)`. Consume `findings[]`:
-- Each finding has `evidence_id` (`VIS-001`, ...), `type` (`suspicious_visual_region`), `page`, `bbox` (`[x1, y1, x2, y2]` in original image pixels), `confidence` (uncalibrated region-level mean probability), `source` (`segformer_b0`), and `limitations`.
+- Each finding has `evidence_id` (`VIS-P01-001`, `VIS-P01-002`, `VIS-P02-001`, or `VIS-<session_id>-P01-001` when `session_id` is passed), `type` (`suspicious_visual_region`), `page`, `bbox` (`[x1, y1, x2, y2]` in original image pixels), `confidence` (uncalibrated region-level mean probability), `source` (`segformer_b0`), and `limitations`.
 - When `findings` is `[]` and `assessment` is `"inconclusive"`, do **not** treat it as proof of authenticity.
 - When `status` is `"error"`, inspect `errors[]` and treat visual evidence as unavailable.
 
 ## 5. How Member 5 (Backend / FastAPI) Should Invoke the Module
+For single images or multi-page PDFs (rendered per page by the backend before calling `visual_forensics`):
 ```python
 from fastapi import FastAPI, UploadFile
 from pathlib import Path
@@ -35,17 +36,32 @@ from visual_forensics import analyze_for_evidence
 app = FastAPI()
 
 @app.post("/analyze/visual")
-async def analyze_visual(file: UploadFile, document_id: str = "doc_001", page: int = 1):
+async def analyze_visual(files: list[UploadFile], document_id: str = "doc_001", session_id: str | None = None):
     # Render PDFs to PNG/JPEG per page before calling visual_forensics
+    all_findings, all_errors, page_artifacts = [], [], []
     with tempfile.TemporaryDirectory() as tmp:
-        img_path = Path(tmp) / file.filename
-        img_path.write_bytes(await file.read())
-        return analyze_for_evidence(
-            str(img_path),
-            document_id=document_id,
-            page=page,
-            output_dir=f"artifacts/{document_id}",
-        )
+        for page_num, file in enumerate(files, start=1):
+            img_path = Path(tmp) / f"page_{page_num}_{file.filename}"
+            img_path.write_bytes(await file.read())
+            res = analyze_for_evidence(
+                str(img_path),
+                document_id=document_id,
+                page=page_num,
+                session_id=session_id,
+                output_dir=f"artifacts/{document_id}",
+            )
+            all_findings.extend(res["findings"])
+            all_errors.extend(res["errors"])
+            if "artifacts" in res:
+                page_artifacts.append({"page": page_num, **res["artifacts"]})
+    return {
+        "module": "visual_forensics",
+        "status": "error" if (all_errors and not all_findings) else "success",
+        "document_id": document_id,
+        "findings": all_findings,
+        "errors": all_errors,
+        "artifacts": page_artifacts,
+    }
 ```
 
 ## 6. Example Evidence JSON Response
@@ -65,7 +81,7 @@ async def analyze_visual(file: UploadFile, document_id: str = "doc_001", page: i
   "assessment": "suspicious_regions_detected",
   "findings": [
     {
-      "evidence_id": "VIS-001",
+      "evidence_id": "VIS-P01-001",
       "type": "suspicious_visual_region",
       "description": "A suspicious visual region was detected by pixel-level tampering segmentation.",
       "page": 1,

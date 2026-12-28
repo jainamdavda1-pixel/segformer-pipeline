@@ -162,11 +162,15 @@ class TestDocuTrustVisualForensics(unittest.TestCase):
             self.assertEqual(ev["document_id"], "doc_001")
             self.assertEqual(ev["module_version"], MODULE_VERSION)
             self.assertEqual(len(ev["findings"]), 2)
-            self.assertEqual([f["evidence_id"] for f in ev["findings"]], ["VIS-001", "VIS-002"])
+            self.assertEqual([f["evidence_id"] for f in ev["findings"]], ["VIS-P02-001", "VIS-P02-002"])
             self.assertEqual(ev["findings"][0]["page"], 2)
             self.assertEqual(ev["findings"][0]["source"], "segformer_b0")
             self.assertEqual(len(ev["findings"][0]["bbox"]), 4)
             self.assertEqual(ev["errors"], [])
+
+            # Session-scoped IDs and multi-page uniqueness
+            ev_p1 = to_evidence_response(res, document_id="doc_001", page=1, session_id="s42")
+            self.assertEqual([f["evidence_id"] for f in ev_p1["findings"]], ["VIS-s42-P01-001", "VIS-s42-P01-002"])
 
             # Artifact saving check
             files = res["artifacts"]["files"]

@@ -68,9 +68,19 @@ result = analyze("path/to/document.png")
 print(result["assessment"], result["localisation"]["number_of_regions"])
 ```
 
-### 3. PDF Handling
+### 3. Multi-Page PDF Integration (No PDF Dependency Added)
 
-The underlying SegFormer-B0 model operates on **images only** (`PNG`, `JPEG`, `TIFF`, `BMP`). Passing a `.pdf` file raises a `ValueError` explicitly. A backend or PDF preprocessing adapter must render each PDF page to an image first, preserving `page` numbers and original page dimensions.
+The underlying SegFormer-B0 model operates on **images only** (`PNG`, `JPEG`, `TIFF`, `BMP`). Passing a `.pdf` file raises a `ValueError` explicitly. For multi-page PDFs, the backend (Member 5) should:
+1. Render each PDF page to an image (`PNG`/`JPEG`) using its PDF renderer.
+2. Call `analyze_for_evidence(page_image_path, document_id=doc_id, page=page_num, session_id=run_id)` for each page (`page=1, 2, ...`).
+3. Collect each page's `findings[]` into one document-level list — evidence IDs are automatically page-scoped (`VIS-P01-001`, `VIS-P01-002`, `VIS-P02-001`, or `VIS-<session_id>-P01-001`) so IDs never collide across pages.
+
+---
+
+## Tested Environment & Dependencies
+
+- **Python:** `3.15.3` (Apple Silicon `arm64`, macOS)
+- **Pinned runtime dependencies (`requirements.txt`):** `torch==2.16.0`, `torchvision==0.29.2`, `transformers==4.57.6`, `segmentation-models-pytorch==0.6.0`, `numpy==2.5.5`, `Pillow==13.0.0`, `opencv-python-headless==5.1.0.95`
 
 ---
 

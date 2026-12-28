@@ -46,12 +46,20 @@ def _clamp_bbox_xyxy(region: dict[str, Any], width: int | None, height: int | No
     return [x1, y1, x2, y2]
 
 
+def _format_evidence_id(page: int, idx: int, session_id: str | None = None) -> str:
+    if session_id:
+        clean_session = "".join(c if c.isalnum() or c in "-_" else "_" for c in str(session_id).strip())
+        return f"VIS-{clean_session}-P{int(page):02d}-{idx:03d}"
+    return f"VIS-P{int(page):02d}-{idx:03d}"
+
+
 def to_evidence_response(
     result: dict[str, Any],
     document_id: str | None = None,
     page: int = 1,
     module_version: str = MODULE_VERSION,
     artifacts: dict[str, Any] | None = None,
+    session_id: str | None = None,
 ) -> dict[str, Any]:
     """Convert an `analyze_document` result dict into the shared DocuTrust evidence contract."""
     if page < 1:
@@ -78,7 +86,7 @@ def to_evidence_response(
         conf_info = region.get("confidence", {})
         mean_prob = conf_info.get("mean_probability")
         finding: dict[str, Any] = {
-            "evidence_id": f"VIS-{idx:03d}",
+            "evidence_id": _format_evidence_id(page, idx, session_id=session_id),
             "type": "suspicious_visual_region",
             "description": (
                 "A suspicious visual region was detected by pixel-level tampering segmentation."

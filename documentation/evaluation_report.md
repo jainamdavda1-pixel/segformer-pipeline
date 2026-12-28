@@ -16,9 +16,9 @@
 | Precision | 0.26978 | 0.37963 |
 | Recall | 0.27217 | 0.26939 |
 
-### Document-Level False-Positive Analysis
-- **Original aggregate genuine-document FPR:** SegFormer `58.71%` (`0.587055`) vs. U-Net `90.37%` (`0.903663`).
-- **Second document-level inference rerun (SegFormer):** `1,153` of `1,993` genuine documents falsely flagged (`57.85%`).
+### Document-Level False-Positive Analysis & Metric Provenance
+- **Original aggregate genuine-document FPR (`58.71%` / `0.587055`):** Measured in the initial aggregate evaluation across the combined `AIForge_v2 + RTM` held-out test set (`3,809` samples) at threshold `0.5`. (U-Net baseline in the same evaluation: `90.37%` / `0.903663`.)
+- **Second document-level rerun FPR (`57.85%` / `0.578525`):** Measured in the dedicated second document-level inference rerun recorded in `documentation/experiment_reproducibility_record.json`, where SegFormer-B0 falsely flagged **`1,153` of `1,993`** genuine documents at threshold `0.5`.
 
 ## Interpretation & Limitations
 - SegFormer-B0 outperforms U-Net on combined test Dice, IoU, precision, and genuine-document FPR, so it is retained as the primary integration candidate.
