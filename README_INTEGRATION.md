@@ -43,7 +43,7 @@ Document input
 ```python
 from visual_forensics import analyze
 
-result = analyze("sample_inputs/sample_document.png")
+result = analyze("path/to/document.png")
 print(result["model"], result["model_version"], result["device"], result["assessment"])
 print("Regions:", result["localisation"]["number_of_regions"])
 ```
@@ -51,25 +51,19 @@ print("Regions:", result["localisation"]["number_of_regions"])
 ### Running SegFormer or U-Net Explicitly
 - **SegFormer-B0** (default):
   ```python
-  result = analyze("sample_inputs/sample_document.png", model_name="segformer")
+  result = analyze("path/to/document.png", model_name="segformer")
   ```
 - **U-Net baseline** (requires `unet_final_snapshot.pth` configured in `model_registry/model_registry.json`):
   ```python
-  result = analyze("sample_inputs/sample_document.png", model_name="unet")
+  result = analyze("path/to/document.png", model_name="unet")
   ```
 - **Device override**: Device selection automatically prefers `cuda` → `mps` → `cpu`. Pass `device="mps"` or `device="cpu"` to `analyze(...)` to override.
 
 ### Running Verification & Local Tests
 ```bash
-.venv/bin/python scripts/verify_trained_integration.py
+.venv/bin/python scripts/verify_trained_integration.py [optional_document_path]
 .venv/bin/python scripts/run_local_tests.py
 ```
-
-## Generated Output Locations
-
-- `sample_outputs/segformer_local_test/`: SegFormer end-to-end test artifacts (`original_document.png`, `probability_heatmap.png`, `binary_mask.png`, `overlay.png`, `probability_map.npy`, `probability_map_512x512.npy`, `metadata.json`).
-- `sample_outputs/unet_local_test/`: U-Net baseline test metadata (`metadata.json`).
-- `sample_outputs/trained_segformer_smoke_test/`: Output from `scripts/verify_trained_integration.py`.
 
 ## Troubleshooting
 

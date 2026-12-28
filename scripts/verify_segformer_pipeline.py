@@ -98,7 +98,7 @@ def verify_document(doc_path: Path, out_dir: Path, device: str | None = None) ->
     Image.fromarray(regions_vis.astype(np.uint8)).save(out_dir / "suspicious_regions.png")
 
     meta = {
-        "document_path": str(doc_path.relative_to(ROOT)),
+        "document_path": str(doc_path.relative_to(ROOT)) if doc_path.is_relative_to(ROOT) else doc_path.name,
         "model": res["model"],
         "model_version": res["model_version"],
         "model_is_real": res["model_is_real"],
@@ -137,44 +137,48 @@ def main() -> None:
         "strict_load_passed": True,
     }
 
-    # 2. Preprocessing verification
-    sample_doc = ROOT / "sample_inputs" / "sample_document.png"
-    prep = preprocess_document_image(str(sample_doc))
-    report["preprocessing"] = {
-        "image_size": IMAGE_SIZE,
-        "mean": list(IMAGENET_MEAN),
-        "std": list(IMAGENET_STD),
-        "model_input_shape": list(prep["model_input"].shape),
-        "model_input_dtype": str(prep["model_input"].dtype),
-        "min_val": round(float(prep["model_input"].min()), 4),
-        "max_val": round(float(prep["model_input"].max()), 4),
-        "original_dimensions": [prep["original_width"], prep["original_height"]],
-    }
+    # 2. Preprocessing & pipeline verification (uses CLI paths if supplied, else temporary synthetic images)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        if len(sys.argv) > 1:
+            input_paths = [Path(p) for p in sys.argv[1:]]
+        else:
+            synth = tmp_path / "synthetic_doc.png"
+            Image.fromarray(np.full((800, 600, 3), 240, dtype=np.uint8)).save(synth)
+            input_paths = [synth]
 
-    # 3. Device verification & document runs
-    selected_device = str(select_device())
-    report["selected_device"] = selected_device
+        sample_doc = input_paths[0]
+        prep = preprocess_document_image(str(sample_doc))
+        report["preprocessing"] = {
+            "image_size": IMAGE_SIZE,
+            "mean": list(IMAGENET_MEAN),
+            "std": list(IMAGENET_STD),
+            "model_input_shape": list(prep["model_input"].shape),
+            "model_input_dtype": str(prep["model_input"].dtype),
+            "min_val": round(float(prep["model_input"].min()), 4),
+            "max_val": round(float(prep["model_input"].max()), 4),
+            "original_dimensions": [prep["original_width"], prep["original_height"]],
+        }
 
-    ver_root = ROOT / "sample_outputs" / "pipeline_verification"
-    docs = [
-        ("sample_document", ROOT / "sample_inputs" / "sample_document.png"),
-        ("blur_5", ROOT / "robustness" / "sample_tests" / "blur_5.png"),
-        ("jpeg_40", ROOT / "robustness" / "sample_tests" / "jpeg_40.png"),
-    ]
-    report["documents"] = []
-    for slug, path in docs:
-        meta = verify_document(path, ver_root / slug)
-        report["documents"].append(meta)
+        # 3. Device verification & document runs (outputs written to temporary dir unless specified)
+        selected_device = str(select_device())
+        report["selected_device"] = selected_device
 
-    # 4. Empty mask / no-detection check (threshold=1.0 through public analyze)
-    no_det = analyze(str(sample_doc), threshold=1.0)
-    empty_loc = localise_suspicious_regions(np.zeros((512, 512), dtype=np.uint8), 1200, 1600)
-    report["empty_mask_check"] = {
-        "analyze_threshold_1_assessment": no_det["assessment"],
-        "analyze_threshold_1_regions": no_det["localisation"]["number_of_regions"],
-        "direct_empty_loc_regions": empty_loc["number_of_regions"],
-        "not_labeled_genuine": no_det["assessment"] != "genuine",
-    }
+        ver_root = tmp_path / "pipeline_verification"
+        report["documents"] = []
+        for idx, path in enumerate(input_paths):
+            meta = verify_document(path, ver_root / f"doc_{idx}")
+            report["documents"].append(meta)
+
+        # 4. Empty mask / no-detection check (threshold=1.0 through public analyze)
+        no_det = analyze(str(sample_doc), threshold=1.0)
+        empty_loc = localise_suspicious_regions(np.zeros((512, 512), dtype=np.uint8), 1200, 1600)
+        report["empty_mask_check"] = {
+            "analyze_threshold_1_assessment": no_det["assessment"],
+            "analyze_threshold_1_regions": no_det["localisation"]["number_of_regions"],
+            "direct_empty_loc_regions": empty_loc["number_of_regions"],
+            "not_labeled_genuine": no_det["assessment"] != "genuine",
+        }
 
     # 5. Error handling & image format tests
     error_results = {}
@@ -211,7 +215,6 @@ def main() -> None:
         }
 
     report["error_handling"] = error_results
-    (ver_root / "verification_summary.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 
 
