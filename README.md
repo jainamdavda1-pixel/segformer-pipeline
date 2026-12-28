@@ -46,7 +46,7 @@ pip install -r requirements.txt
 
 ## Quick Usage
 
-### 1. Standardised Evidence Contract (Recommended for Member 4 & Member 5)
+### 1. Standardised Evidence Contract 
 
 ```python
 from visual_forensics import analyze_for_evidence
@@ -92,7 +92,7 @@ result = analyze_pdf(
 
 ## Tested Environment & Dependencies
 
-- **Python:** `3.15.3` (Apple Silicon `arm64`, macOS)
+- **Python:** `3.15.3` 
 - **Pinned runtime dependencies (`requirements.txt`):** `torch==2.16.0`, `torchvision==0.29.2`, `transformers==4.57.6`, `segmentation-models-pytorch==0.6.0`, `numpy==2.5.5`, `Pillow==13.0.0`, `opencv-python-headless==5.1.0.95`, `pymupdf==1.28.2`
 
 ---
@@ -105,8 +105,4 @@ result = analyze_pdf(
 
 ---
 
-## Important Limitations
 
-- **Research prototype only:** SegFormer-B0 achieved global test Dice `0.31515` and falsely flagged `57.85%` (`1,153 / 1,993`) of genuine documents in document-level evaluation (`58.71%` in original aggregate).
-- **Not proof of forgery or authenticity:** `confidence` values are uncalibrated region-level predicted probabilities. No detected regions (`findings: []`, `assessment: "inconclusive"`) does **not** prove a document is genuine.
-- See [`documentation/model_card.md`](documentation/model_card.md), [`documentation/evaluation_report.md`](documentation/evaluation_report.md), and [`documentation/MEMBER_1_HANDOVER.md`](documentation/MEMBER_1_HANDOVER.md) for full integration details.
