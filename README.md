@@ -68,19 +68,32 @@ result = analyze("path/to/document.png")
 print(result["assessment"], result["localisation"]["number_of_regions"])
 ```
 
-### 3. Multi-Page PDF Integration (No PDF Dependency Added)
+### 3. Multi-Page PDF Analysis (`analyze_pdf`)
 
-The underlying SegFormer-B0 model operates on **images only** (`PNG`, `JPEG`, `TIFF`, `BMP`). Passing a `.pdf` file raises a `ValueError` explicitly. For multi-page PDFs, the backend (Member 5) should:
-1. Render each PDF page to an image (`PNG`/`JPEG`) using its PDF renderer.
-2. Call `analyze_for_evidence(page_image_path, document_id=doc_id, page=page_num, session_id=run_id)` for each page (`page=1, 2, ...`).
-3. Collect each page's `findings[]` into one document-level list — evidence IDs are automatically page-scoped (`VIS-P01-001`, `VIS-P01-002`, `VIS-P02-001`, or `VIS-<session_id>-P01-001`) so IDs never collide across pages.
+Multi-page PDFs are supported via `pdf_processing/` (using PyMuPDF `pymupdf==1.28.2`) as a sequential rendering and orchestration layer around the unchanged `512 × 512` SegFormer-B0 pipeline:
+
+```python
+from visual_forensics import analyze_pdf
+
+result = analyze_pdf(
+    pdf_path="document.pdf",
+    document_id="doc_001",
+    dpi=200,
+    output_dir="outputs/doc_001",
+)
+```
+
+- **Sequential rendering & security limits (`PDFRenderConfig`):** Default `200` DPI (max `600`), max file size `50.0` MB, max `50` pages, max page dimensions `8000 × 8000` px, max total pixels `120,000,000`, and `60.0s` timeout. Rejects encrypted, empty, or corrupted PDFs safely (validates `%PDF-` magic header, not extension alone).
+- **Partial failure handling:** If an individual page fails to render or infer, remaining pages continue processing and the response returns `status: "partial_success"` with per-page `errors[]` (failed pages are never treated as genuine).
+- **Coordinates & artifacts:** `bbox` is `[x1, y1, x2, y2]` in original rendered page pixels (`bbox_pdf_points` is also provided at `72 / dpi` scale). Artifacts use page-aware names such as `doc_001_page_001_overlay.png`.
+- Note: Passing a `.pdf` directly to `analyze()` still raises `ValueError` explicitly; use `analyze_pdf()` for PDFs.
 
 ---
 
 ## Tested Environment & Dependencies
 
 - **Python:** `3.15.3` (Apple Silicon `arm64`, macOS)
-- **Pinned runtime dependencies (`requirements.txt`):** `torch==2.16.0`, `torchvision==0.29.2`, `transformers==4.57.6`, `segmentation-models-pytorch==0.6.0`, `numpy==2.5.5`, `Pillow==13.0.0`, `opencv-python-headless==5.1.0.95`
+- **Pinned runtime dependencies (`requirements.txt`):** `torch==2.16.0`, `torchvision==0.29.2`, `transformers==4.57.6`, `segmentation-models-pytorch==0.6.0`, `numpy==2.5.5`, `Pillow==13.0.0`, `opencv-python-headless==5.1.0.95`, `pymupdf==1.28.2`
 
 ---
 

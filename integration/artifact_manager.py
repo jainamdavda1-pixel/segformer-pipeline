@@ -57,12 +57,16 @@ class ArtifactManager:
         document_id: str = "document",
         page: int = 1,
         original_image: np.ndarray | None = None,
+        unique_suffix: bool = True,
     ) -> dict[str, Any]:
         """Save generated visual outputs and return portable references."""
         self.output_dir.mkdir(parents=True, exist_ok=True)
         safe_id = _sanitize_token(document_id)
-        run_tag = uuid.uuid4().hex[:8]
-        prefix = f"{safe_id}_p{int(page)}_{run_tag}"
+        if unique_suffix:
+            run_tag = uuid.uuid4().hex[:8]
+            prefix = f"{safe_id}_page_{int(page):03d}_{run_tag}"
+        else:
+            prefix = f"{safe_id}_page_{int(page):03d}"
 
         refs: dict[str, Any] = {}
 

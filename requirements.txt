@@ -7,3 +7,4 @@ segmentation-models-pytorch==0.6.0
 numpy==2.5.5
 Pillow==13.0.0
 opencv-python-headless==5.1.0.95
+pymupdf==1.28.2

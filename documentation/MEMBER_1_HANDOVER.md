@@ -13,10 +13,9 @@
 - **`model_registry/model_registry.json` & `requirements.txt`**: Added checkpoint SHA-256 (`6b826ed48a75e89638c1fa982a8f7d58861dbbd1f0a3db0c445df30aa18a06db`), encoder/preprocessing metadata, and pinned tested package versions.
 
 ## 3. New Files Added
-- `integration/__init__.py`
-- `integration/evidence_adapter.py`
-- `integration/artifact_manager.py`
-- `tests/__init__.py` and `tests/test_visual_forensics_integration.py`
+- `integration/__init__.py`, `integration/evidence_adapter.py`, `integration/artifact_manager.py`
+- `pdf_processing/__init__.py`, `pdf_processing/pdf_renderer.py`, `pdf_processing/pdf_analyzer.py`
+- `tests/__init__.py`, `tests/test_visual_forensics_integration.py`, `tests/test_pdf_processing.py`
 - `README.md`, `documentation/model_card.md`, `documentation/evaluation_report.md`, `documentation/MEMBER_1_HANDOVER.md`
 
 ## 4. How Member 4 (Evidence Fusion) Should Consume the Output
@@ -26,42 +25,35 @@ Call `analyze_for_evidence(...)` or `integration.evidence_adapter.to_evidence_re
 - When `status` is `"error"`, inspect `errors[]` and treat visual evidence as unavailable.
 
 ## 5. How Member 5 (Backend / FastAPI) Should Invoke the Module
-For single images or multi-page PDFs (rendered per page by the backend before calling `visual_forensics`):
+For single images, call `analyze_for_evidence(...)`. For multi-page PDFs, call `analyze_pdf(...)` directly:
 ```python
 from fastapi import FastAPI, UploadFile
 from pathlib import Path
 import tempfile
-from visual_forensics import analyze_for_evidence
+from visual_forensics import analyze_for_evidence, analyze_pdf
 
 app = FastAPI()
 
 @app.post("/analyze/visual")
-async def analyze_visual(files: list[UploadFile], document_id: str = "doc_001", session_id: str | None = None):
-    # Render PDFs to PNG/JPEG per page before calling visual_forensics
-    all_findings, all_errors, page_artifacts = [], [], []
+async def analyze_visual(file: UploadFile, document_id: str = "doc_001", session_id: str | None = None):
     with tempfile.TemporaryDirectory() as tmp:
-        for page_num, file in enumerate(files, start=1):
-            img_path = Path(tmp) / f"page_{page_num}_{file.filename}"
-            img_path.write_bytes(await file.read())
-            res = analyze_for_evidence(
-                str(img_path),
+        file_path = Path(tmp) / file.filename
+        file_path.write_bytes(await file.read())
+        if file.filename.lower().endswith(".pdf"):
+            return analyze_pdf(
+                pdf_path=str(file_path),
                 document_id=document_id,
-                page=page_num,
-                session_id=session_id,
+                dpi=200,
                 output_dir=f"artifacts/{document_id}",
+                session_id=session_id,
             )
-            all_findings.extend(res["findings"])
-            all_errors.extend(res["errors"])
-            if "artifacts" in res:
-                page_artifacts.append({"page": page_num, **res["artifacts"]})
-    return {
-        "module": "visual_forensics",
-        "status": "error" if (all_errors and not all_findings) else "success",
-        "document_id": document_id,
-        "findings": all_findings,
-        "errors": all_errors,
-        "artifacts": page_artifacts,
-    }
+        return analyze_for_evidence(
+            str(file_path),
+            document_id=document_id,
+            page=1,
+            output_dir=f"artifacts/{document_id}",
+            session_id=session_id,
+        )
 ```
 
 ## 6. Example Evidence JSON Response

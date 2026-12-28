@@ -3,10 +3,21 @@
   "module_version": "1.0.0",
   "entry_points": {
     "evidence_api": "visual_forensics.analyze_for_evidence(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True, session_id=None)",
+    "pdf_api": "visual_forensics.analyze_pdf(pdf_path, document_id=None, dpi=200, output_dir=None, generate_artifacts=True, session_id=None, render_config=None)",
     "full_api": "visual_forensics.analyze(document_path, document_id=None, page=1, output_dir=None, generate_artifacts=True, include_evidence=False, session_id=None)"
   },
   "input": {
-    "document_path": "string (path to rendered image; PDFs must be rendered to images per page first)",
+    "document_path": "string (path to rendered image for analyze/analyze_for_evidence; use analyze_pdf for PDFs)",
+    "pdf_path": "string (path to PDF file for analyze_pdf)",
+    "dpi": "integer in [1, 600] (default 200 for analyze_pdf)",
+    "pdf_limits": {
+      "max_file_size_mb": 50.0,
+      "max_pages": 50,
+      "max_page_width_px": 8000,
+      "max_page_height_px": 8000,
+      "max_total_pixels": 120000000,
+      "timeout_seconds": 60.0
+    },
     "document_id": "optional string identifier",
     "page": "integer >= 1 (default 1)",
     "output_dir": "optional directory path for saving visual artifacts",
