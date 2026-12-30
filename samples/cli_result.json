@@ -1,0 +1,101 @@
+{
+  "module": "text_forensics",
+  "status": "success",
+  "document_id": "cli_test_001",
+  "module_version": "0.2.0",
+  "extracted_text": [
+    {
+      "text": "INVOICE",
+      "bbox": [
+        77,
+        63,
+        208,
+        94
+      ],
+      "ocr_confidence": 0.9999397397041321,
+      "page": 1,
+      "normalised_text": "invoice",
+      "language": "en"
+    },
+    {
+      "text": "Invoice No: 1042",
+      "bbox": [
+        77,
+        132,
+        326,
+        166
+      ],
+      "ocr_confidence": 0.9998852014541626,
+      "page": 1,
+      "normalised_text": "invoice no: 1042",
+      "language": "en"
+    },
+    {
+      "text": "Date: 12/11/2026",
+      "bbox": [
+        78,
+        203,
+        335,
+        237
+      ],
+      "ocr_confidence": 0.9999220371246338,
+      "page": 1,
+      "normalised_text": "date: 12/11/2026",
+      "language": "en"
+    },
+    {
+      "text": "Item: Notebook Qty 10",
+      "bbox": [
+        76,
+        271,
+        412,
+        309
+      ],
+      "ocr_confidence": 0.9986317753791809,
+      "page": 1,
+      "normalised_text": "item: notebook qty 10",
+      "language": "en"
+    },
+    {
+      "text": "Total: 500.00",
+      "bbox": [
+        73,
+        340,
+        271,
+        377
+      ],
+      "ocr_confidence": 0.9997796416282654,
+      "page": 1,
+      "normalised_text": "total: 500.00",
+      "language": "en"
+    },
+    {
+      "text": "Thank you",
+      "bbox": [
+        74,
+        409,
+        233,
+        451
+      ],
+      "ocr_confidence": 0.9844053983688354,
+      "page": 1,
+      "normalised_text": "thank you",
+      "language": "en"
+    },
+    {
+      "text": "Total: 500.00",
+      "bbox": [
+        73,
+        480,
+        271,
+        518
+      ],
+      "ocr_confidence": 0.9999061226844788,
+      "page": 1,
+      "normalised_text": "total: 500.00",
+      "language": "en"
+    }
+  ],
+  "findings": [],
+  "errors": []
+}
