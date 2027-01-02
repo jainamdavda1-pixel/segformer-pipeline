@@ -10,6 +10,10 @@ from jsonschema import Draft202012Validator
 from openai import OpenAI
 
 from schemas import LLM_SCHEMA
+from llm_security import DEFAULT_SECURITY_CONFIG, SecureLLMGateway
+
+
+_DEFAULT_GATEWAY = SecureLLMGateway(config=DEFAULT_SECURITY_CONFIG)
 
 # Ollama's local OpenAI-compatible address. Nothing leaves this computer.
 BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
@@ -102,11 +106,20 @@ def reply_schema(outcome, items):
 
 
 def explain(ledger, outcome, client=None):
-    """Returns (explanations, path_used, failures)."""
+    """Returns (explanations, path_used, failures) via the central SecureLLMGateway."""
     failures = []
     items = select_items(ledger)
-    safe_items = [{"evidence_id": e["evidence_id"], "page": e["page"],
-                   "meaning": meaning_of(e)} for e in items]
+    safe_items = [
+        {
+            "evidence_id": e["evidence_id"],
+            "module": e.get("module", ""),
+            "type": e.get("type", ""),
+            "severity": e.get("severity", ""),
+            "page": e["page"],
+            "meaning": meaning_of(e),
+        }
+        for e in items
+    ]
 
     if client is None:
         if not re.match(r"https?://(localhost|127\.0\.0\.1)(:\d+)?/", BASE_URL):
@@ -116,27 +129,53 @@ def explain(ledger, outcome, client=None):
                             timeout=TIMEOUT_SECONDS, max_retries=0)
 
     if client is not None and items:
-        for label, model in (("primary", PRIMARY_MODEL), ("secondary", SECONDARY_MODEL)):
-            try:
-                response = client.chat.completions.create(   # no tools are given to the model
-                    model=model,
-                    temperature=0,
-                    # Ollama forces the reply to follow this schema
-                    response_format={"type": "json_schema", "json_schema": {
-                        "name": "explanation", "schema": reply_schema(outcome, items)}},
-                    messages=[
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": json.dumps(
-                            {"outcome": outcome, "evidence": safe_items})},
-                    ],
-                )
-                text = response.choices[0].message.content or ""
-                return validate_reply(text, outcome, items), f"{label}: {model}", failures
-            except Exception as error:   # timeout, model missing, bad output...
-                # our own ValueError messages are fixed text, so they are safe to show;
-                # for other errors show only the type, never document or model text
-                reason = str(error) if type(error) is ValueError else type(error).__name__
-                failures.append(f"{label}: {reason}")
+        gw_result = _DEFAULT_GATEWAY.execute_explanation(
+            client=client,
+            models=[PRIMARY_MODEL, SECONDARY_MODEL],
+            system_instructions=SYSTEM_PROMPT,
+            outcome=outcome,
+            evidence_items=safe_items,
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "explanation",
+                    "schema": reply_schema(outcome, items),
+                },
+            },
+        )
+        failures.extend(gw_result.get("failures", []))
+        if gw_result.get("success") and isinstance(gw_result.get("explanations"), dict):
+            model_used = gw_result.get("model_used", PRIMARY_MODEL)
+            label = "primary" if model_used == PRIMARY_MODEL else "secondary"
+            return gw_result["explanations"], f"{label}: {model_used}", failures
 
     # Rule-based fallback: needs no model and no network
     return {e["evidence_id"]: meaning_of(e) for e in items}, "rule_based", failures
+
+
+def explain_security_attacks(findings, actions_taken=None, document_id=None, client=None):
+    """Generate detailed, humanized plain-English explanations for detected security attacks."""
+    if not findings:
+        return _DEFAULT_GATEWAY.explain_security_attacks(
+            client=None,
+            models=[],
+            findings=[],
+            actions_taken=actions_taken,
+            document_id=document_id,
+        )
+
+    if client is None and re.match(r"https?://(localhost|127\.0\.0\.1)(:\d+)?/", BASE_URL):
+        client = OpenAI(
+            base_url=BASE_URL,
+            api_key="not-needed",
+            timeout=TIMEOUT_SECONDS,
+            max_retries=0,
+        )
+
+    return _DEFAULT_GATEWAY.explain_security_attacks(
+        client=client,
+        models=[PRIMARY_MODEL, SECONDARY_MODEL],
+        findings=findings,
+        actions_taken=actions_taken,
+        document_id=document_id,
+    )

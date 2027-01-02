@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { AnalysisRecord, AppSettings, PageId } from './types/docutrust';
-import { DEMO_RECORDS } from './services/demoData';
+import { AnalysisRecord, AppSettings, Investigation, PageId } from './types/docutrust';
 import { analyzeDocumentLive } from './services/api';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopHeader } from './components/layout/TopHeader';
 import { DashboardPage } from './pages/DashboardPage';
 import { UploadPage } from './pages/UploadPage';
-import { AnalysisProgressPage } from './pages/AnalysisProgressPage';
+import { AnalysisProgressPage, BatchItemStatus } from './pages/AnalysisProgressPage';
 import { ResultsPage } from './pages/ResultsPage';
+import { InvestigationsPage } from './pages/InvestigationsPage';
+import { EvidenceExplorerPage } from './pages/EvidenceExplorerPage';
+import { ReviewManagementPage } from './pages/ReviewManagementPage';
+import { ComparePage } from './pages/ComparePage';
 import { HistoryPage } from './pages/HistoryPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -16,15 +19,19 @@ export function App() {
   const [page, setPage] = useState<PageId>('dashboard');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [records, setRecords] = useState<AnalysisRecord[]>(DEMO_RECORDS);
-  const [activeRecord, setActiveRecord] = useState<AnalysisRecord>(DEMO_RECORDS[0]);
+  const [records, setRecords] = useState<AnalysisRecord[]>([]);
+  const [activeRecord, setActiveRecord] = useState<AnalysisRecord | null>(null);
+  const [investigations, setInvestigations] = useState<Investigation[]>([]);
   const [settings, setSettings] = useState<AppSettings>({
     mode: 'live',
     apiBaseUrl: 'http://127.0.0.1:8000',
+    defaultThreshold: 0.5,
+    defaultDpi: 200,
+    defaultDevice: 'auto',
   });
   const [progressFile, setProgressFile] = useState('');
-  const [progressStage, setProgressStage] = useState(0);
   const [progressError, setProgressError] = useState<string | null>(null);
+  const [batchItems, setBatchItems] = useState<BatchItemStatus[]>([]);
 
   const openRecord = (rec: AnalysisRecord) => {
     setActiveRecord(rec);
@@ -32,37 +39,53 @@ export function App() {
   };
 
   const handleStartLiveAnalysis = async (
-    file: File,
+    files: File[],
     options: { dpi: number; threshold: number; device: string },
   ) => {
-    setProgressFile(file.name);
     setProgressError(null);
-    setProgressStage(0);
+    setBatchItems(files.map((f, i) => ({ filename: f.name, status: i === 0 ? 'running' : 'queued' })));
+    setProgressFile(files[0]?.name ?? '');
     setPage('progress');
 
     if (settings.mode === 'demo') {
-      setTimeout(() => setProgressStage(3), 250);
-      setTimeout(() => {
-        openRecord(DEMO_RECORDS[0]);
-      }, 600);
+      setProgressError('No hardcoded demo documents are bundled. Switch to Live Backend Mode to analyse files.');
       return;
     }
 
-    try {
-      const timer = setInterval(() => {
-        setProgressStage((s) => (s < 3 ? s + 1 : s));
-      }, 450);
-      const result = await analyzeDocumentLive(settings.apiBaseUrl, file, options);
-      clearInterval(timer);
-      if (file.type.startsWith('image/')) {
-        result.object_url = URL.createObjectURL(file);
+    const completed: AnalysisRecord[] = [];
+    const errors: string[] = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      setProgressFile(file.name);
+      setBatchItems((prev) =>
+        prev.map((item, idx) => (idx === i ? { ...item, status: 'running' } : item)),
+      );
+
+      try {
+        const result = await analyzeDocumentLive(settings.apiBaseUrl, file, options);
+        if (file.type.startsWith('image/')) {
+          result.object_url = URL.createObjectURL(file);
+        }
+        completed.push(result);
+        setBatchItems((prev) =>
+          prev.map((item, idx) => (idx === i ? { ...item, status: 'done' } : item)),
+        );
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Live analysis request failed.';
+        errors.push(`${file.name}: ${msg}`);
+        setBatchItems((prev) =>
+          prev.map((item, idx) => (idx === i ? { ...item, status: 'error', error: msg } : item)),
+        );
       }
-      setProgressStage(3);
-      setRecords((prev) => [result, ...prev]);
-      setActiveRecord(result);
+    }
+
+    if (completed.length > 0) {
+      setRecords((prev) => [...completed.reverse(), ...prev]);
+      setActiveRecord(completed[completed.length - 1]);
       setPage('results');
-    } catch (err) {
-      setProgressError(err instanceof Error ? err.message : 'Live analysis request failed.');
+    } else {
+      setProgressError(errors.join(' | ') || 'All document analyses failed.');
     }
   };
 
@@ -90,7 +113,9 @@ export function App() {
           {page === 'dashboard' && (
             <DashboardPage
               records={records}
+              investigations={investigations}
               onSelectRecord={openRecord}
+              onOpenInvestigations={() => setPage('investigations')}
               onNewAnalysis={() => setPage('upload')}
             />
           )}
@@ -98,13 +123,22 @@ export function App() {
             <UploadPage
               isLiveMode={settings.mode === 'live'}
               onStartLiveAnalysis={handleStartLiveAnalysis}
-              onLaunchDemoCase={openRecord}
+            />
+          )}
+          {page === 'investigations' && (
+            <InvestigationsPage
+              investigations={investigations}
+              records={records}
+              isLiveMode={settings.mode === 'live'}
+              apiBaseUrl={settings.apiBaseUrl}
+              onSetInvestigations={setInvestigations}
+              onOpenDocument={openRecord}
             />
           )}
           {page === 'progress' && (
             <AnalysisProgressPage
               filename={progressFile}
-              activeStageIndex={progressStage}
+              batchItems={batchItems}
               errorMessage={progressError}
               onRetry={() => setPage('upload')}
             />
@@ -115,6 +149,20 @@ export function App() {
               records={records}
               onSelectRecord={setActiveRecord}
               onOpenReport={() => setPage('reports')}
+              onGoUpload={() => setPage('upload')}
+            />
+          )}
+          {page === 'explorer' && (
+            <EvidenceExplorerPage
+              records={records}
+              onInspectInViewer={(rec) => openRecord(rec)}
+            />
+          )}
+          {page === 'compare' && (
+            <ComparePage
+              records={records}
+              apiBaseUrl={settings.apiBaseUrl}
+              isLiveMode={settings.mode === 'live'}
             />
           )}
           {page === 'history' && <HistoryPage records={records} onSelectRecord={openRecord} />}
@@ -123,6 +171,16 @@ export function App() {
               record={activeRecord}
               records={records}
               onSelectRecord={setActiveRecord}
+              onGoUpload={() => setPage('upload')}
+            />
+          )}
+          {page === 'reviews' && (
+            <ReviewManagementPage
+              records={records}
+              investigations={investigations}
+              isLiveMode={settings.mode === 'live'}
+              apiBaseUrl={settings.apiBaseUrl}
+              onSelectRecord={openRecord}
             />
           )}
           {page === 'settings' && (

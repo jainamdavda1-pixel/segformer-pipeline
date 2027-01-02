@@ -1,7 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { FileCheck2, Play, UploadCloud } from 'lucide-react';
-import { AnalysisRecord } from '../types/docutrust';
-import { DEMO_RECORDS } from '../services/demoData';
+import { FileCheck2, Trash2, UploadCloud } from 'lucide-react';
 
 const ACCEPTED_EXT = ['.pdf', '.png', '.jpg', '.jpeg', '.tiff', '.tif', '.webp', '.bmp'];
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -9,66 +7,82 @@ const MAX_BYTES = 25 * 1024 * 1024;
 export function UploadPage({
   isLiveMode,
   onStartLiveAnalysis,
-  onLaunchDemoCase,
 }: {
   isLiveMode: boolean;
-  onStartLiveAnalysis: (file: File, options: { dpi: number; threshold: number; device: string }) => void;
-  onLaunchDemoCase: (record: AnalysisRecord) => void;
+  onStartLiveAnalysis: (files: File[], options: { dpi: number; threshold: number; device: string }) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [dpi, setDpi] = useState(200);
   const [threshold, setThreshold] = useState(0.5);
   const [device, setDevice] = useState('auto');
 
-  const validateAndSelect = (candidate: File | null) => {
+  const validateAndAdd = (candidates: FileList | File[] | null) => {
     setError(null);
-    if (!candidate) return;
-    const lower = candidate.name.toLowerCase();
-    if (!ACCEPTED_EXT.some((ext) => lower.endsWith(ext))) {
-      setError(`Unsupported file type. Allowed: ${ACCEPTED_EXT.join(', ')}`);
-      setFile(null);
-      return;
+    if (!candidates || candidates.length === 0) return;
+
+    const valid: File[] = [];
+    const rejected: string[] = [];
+
+    for (const candidate of Array.from(candidates)) {
+      const lower = candidate.name.toLowerCase();
+      if (!ACCEPTED_EXT.some((ext) => lower.endsWith(ext))) {
+        rejected.push(`${candidate.name} (unsupported type)`);
+        continue;
+      }
+      if (candidate.size === 0) {
+        rejected.push(`${candidate.name} (empty file)`);
+        continue;
+      }
+      if (candidate.size > MAX_BYTES) {
+        rejected.push(`${candidate.name} (exceeds 25 MB)`);
+        continue;
+      }
+      valid.push(candidate);
     }
-    if (candidate.size === 0) {
-      setError('Selected file is empty (0 bytes).');
-      setFile(null);
-      return;
+
+    if (valid.length > 0) {
+      setFiles((prev) => {
+        const seen = new Set(prev.map((f) => `${f.name}:${f.size}:${f.lastModified}`));
+        const deduped = valid.filter((f) => !seen.has(`${f.name}:${f.size}:${f.lastModified}`));
+        return [...prev, ...deduped];
+      });
     }
-    if (candidate.size > MAX_BYTES) {
-      setError('File exceeds 25 MB limit.');
-      setFile(null);
-      return;
+    if (rejected.length > 0) {
+      setError(`Skipped ${rejected.length} file(s): ${rejected.join(', ')}`);
     }
-    setFile(candidate);
+  };
+
+  const removeFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) {
-      setError('Please select a document image or PDF first.');
+    if (files.length === 0) {
+      setError('Please select at least one document image or PDF.');
       return;
     }
-    onStartLiveAnalysis(file, { dpi, threshold, device });
+    onStartLiveAnalysis(files, { dpi, threshold, device });
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Analyse Document</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Analyse Documents</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Upload a PDF or image to run Visual Forensics (SegFormer-B0), OCR &amp; Textual Forensics, and Evidence Fusion.
+          Upload one or more PDFs/images to run Visual Forensics (SegFormer-B0), OCR &amp; Textual Forensics, Metadata Forensics, and Evidence Fusion.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3" aria-label="Document upload form">
-        <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 lg:col-span-2">
+      <form onSubmit={handleSubmit} className="max-w-3xl" aria-label="Document upload form">
+        <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
           <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              validateAndSelect(e.dataTransfer.files?.[0] ?? null);
+              validateAndAdd(e.dataTransfer.files);
             }}
             onClick={() => inputRef.current?.click()}
             role="button"
@@ -80,31 +94,66 @@ export function UploadPage({
           >
             <UploadCloud className="h-9 w-9 text-[#1d4ed8]" aria-hidden="true" />
             <p className="mt-3 text-sm font-medium text-slate-900">
-              Drag and drop a document here, or click to browse
+              Drag and drop documents here, or click to browse
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Supports PDF, PNG, JPEG, TIFF, WEBP, BMP up to 25 MB
+              Select multiple files at once · Supports PDF, PNG, JPEG, TIFF, WEBP, BMP up to 25 MB each
             </p>
             <input
               ref={inputRef}
               id="document-upload-input"
-              name="file"
+              name="files"
               type="file"
+              multiple
               accept={ACCEPTED_EXT.join(',')}
               className="sr-only"
-              onChange={(e) => validateAndSelect(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                validateAndAdd(e.target.files);
+                e.target.value = '';
+              }}
             />
           </div>
 
-          {file && (
-            <div className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
-              <div className="flex items-center gap-2.5">
-                <FileCheck2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                <span className="font-medium text-slate-900">{file.name}</span>
+          {files.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-slate-700">
+                  Queued Documents ({files.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFiles([])}
+                  className="text-slate-500 hover:text-red-700"
+                >
+                  Clear all
+                </button>
               </div>
-              <span className="font-mono text-slate-500 tabular-nums">
-                {(file.size / 1024).toFixed(1)} KB
-              </span>
+              <ul className="dt-scroll max-h-48 space-y-1.5 overflow-y-auto">
+                {files.map((f, idx) => (
+                  <li
+                    key={`${f.name}-${f.size}-${f.lastModified}`}
+                    className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <FileCheck2 className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                      <span className="truncate font-medium text-slate-900">{f.name}</span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="font-mono text-slate-500 tabular-nums">
+                        {(f.size / 1024).toFixed(1)} KB
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeFile(idx)}
+                        aria-label={`Remove ${f.name}`}
+                        className="rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-red-700"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
@@ -168,41 +217,16 @@ export function UploadPage({
             <span className="text-xs text-slate-500">
               {isLiveMode
                 ? 'Connected to live Python forensic bridge.'
-                : 'Demo Mode active — switch to Live Backend in Settings to run local SegFormer.'}
+                : 'Demo Mode active — switch to Live Backend in Settings to run local models.'}
             </span>
             <button
               type="submit"
               className="rounded-md bg-[#1d4ed8] px-4 py-2 text-xs font-medium text-white hover:bg-[#1e40af]"
             >
-              Run Forensic Analysis
+              {files.length > 1 ? `Analyse ${files.length} Documents` : 'Run Forensic Analysis'}
             </button>
           </div>
         </div>
-
-        <aside className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Quick-Launch Sample Cases</h2>
-          <p className="mt-1 text-xs text-slate-600">
-            Inspect pre-built forensic scenarios without uploading a file.
-          </p>
-          <div className="mt-4 space-y-2.5">
-            {DEMO_RECORDS.map((rec) => (
-              <button
-                key={rec.document_id}
-                type="button"
-                onClick={() => onLaunchDemoCase(rec)}
-                className="flex w-full items-center justify-between rounded-md border border-slate-200 px-3 py-2.5 text-left hover:border-[#1d4ed8] hover:bg-blue-50/40"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-medium text-slate-900">{rec.filename}</div>
-                  <div className="font-mono text-[11px] text-slate-500">
-                    {rec.outcome} · {rec.findings.length} finding(s)
-                  </div>
-                </div>
-                <Play className="h-3.5 w-3.5 shrink-0 text-[#1d4ed8]" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </aside>
       </form>
     </div>
   );

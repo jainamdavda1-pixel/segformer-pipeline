@@ -1,7 +1,7 @@
 """JSON Schemas: the agreed shape of data going INTO and OUT OF Member 4."""
 
 OUTCOMES = ["likely_genuine", "likely_manipulated", "inconclusive"]
-MODULES = ["visual_forensics", "text_forensics", "metadata_forensics"]
+MODULES = ["visual_forensics", "text_forensics", "metadata_forensics", "financial_forensics"]
 
 # What Members 1, 2 and 3 must send
 MODULE_SCHEMA = {

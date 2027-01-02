@@ -6,11 +6,15 @@ export function EvidenceCard({
   finding,
   moduleLabel,
   explanation,
+  timestamp,
+  artifactLabel,
   onHighlight,
 }: {
   finding: EvidenceFinding & { module?: string };
   moduleLabel?: string;
   explanation?: string;
+  timestamp?: string;
+  artifactLabel?: string;
   onHighlight?: (page: number, evidenceId: string) => void;
 }) {
   const pct = Math.round((finding.confidence ?? 0) * 100);
@@ -28,34 +32,56 @@ export function EvidenceCard({
               {moduleLabel}
             </span>
           )}
+          {artifactLabel && (
+            <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] text-[#1d4ed8]">
+              {artifactLabel}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs text-slate-500">
             {finding.page ? `Page ${finding.page}` : 'Document-level'}
           </span>
           <SeverityText severity={finding.severity} />
-          <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
-            {pct}%
+          <span
+            title="Uncalibrated model/rule confidence (distinct from severity)"
+            className="font-mono text-xs font-semibold text-slate-900 tabular-nums"
+          >
+            Conf: {pct}%
           </span>
         </div>
       </div>
 
-      <p className="mt-2.5 text-sm text-slate-800">{finding.description}</p>
+      <p className="mt-3 text-[14px] font-medium leading-relaxed text-slate-900">{finding.description}</p>
       {explanation && (
-        <div className="mt-2 rounded-md border border-blue-100 bg-blue-50/50 px-3 py-2 text-xs text-slate-700">
-          <span className="font-semibold text-[#1d4ed8]">LLM Explanation:</span> {explanation}
+        <div className="mt-3.5 space-y-2 rounded-md border border-slate-200 border-l-4 border-l-[#1d4ed8] bg-slate-50/70 px-4 py-3.5">
+          <div className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-wide text-[#1d4ed8]">
+            LLM Explanation
+          </div>
+          {explanation.split(/\n\s*\n/).map((para, idx) => (
+            <p key={idx} className="text-[14px] leading-[1.65] text-slate-700">
+              {para}
+            </p>
+          ))}
         </div>
       )}
 
-      <div className="mt-3 grid gap-2 border-t border-slate-100 pt-3 text-xs sm:grid-cols-2">
+      <div className="mt-3 grid gap-2 border-t border-slate-100 pt-3 text-xs sm:grid-cols-3">
         <div>
           <span className="text-slate-500">Source: </span>
           <span className="font-mono text-slate-700">{finding.source ?? 'unspecified'}</span>
         </div>
         <div>
-          <span className="text-slate-500">Region (page px): </span>
+          <span className="text-slate-500">Region (px): </span>
           <span className="font-mono text-slate-700 tabular-nums">
             {finding.bbox ? `[${finding.bbox.join(', ')}]` : 'Non-spatial'}
+          </span>
+        </div>
+        <div>
+          <span className="text-slate-500">Area / Time: </span>
+          <span className="font-mono text-slate-700 tabular-nums">
+            {finding.area_percentage !== undefined ? `${finding.area_percentage.toFixed(2)}%` : '—'}
+            {timestamp ? ` · ${new Date(timestamp).toLocaleTimeString()}` : ''}
           </span>
         </div>
       </div>

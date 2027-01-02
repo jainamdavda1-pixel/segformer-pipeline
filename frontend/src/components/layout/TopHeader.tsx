@@ -4,10 +4,14 @@ import { PageId } from '../../types/docutrust';
 const PAGE_TITLES: Record<PageId, string> = {
   dashboard: 'Dashboard',
   upload: 'Analyse Document',
+  investigations: 'Investigations',
   progress: 'Analysis Progress',
   results: 'Forensic Results',
+  explorer: 'Evidence Explorer',
+  compare: 'Cross-Document Verification',
   history: 'Analysis History',
   reports: 'Reports',
+  reviews: 'Review Management',
   settings: 'Settings',
 };
 

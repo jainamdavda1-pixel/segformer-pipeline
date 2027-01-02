@@ -1,7 +1,11 @@
 import {
+  Briefcase,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
+  Compass,
   FileText,
+  GitCompareArrows,
   History,
   LayoutDashboard,
   Settings,
@@ -14,8 +18,12 @@ import { PageId } from '../../types/docutrust';
 const NAV_ITEMS: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'upload', label: 'Analyse Document', icon: Upload },
+  { id: 'investigations', label: 'Investigations', icon: Briefcase },
   { id: 'history', label: 'Analysis History', icon: History },
+  { id: 'explorer', label: 'Evidence Explorer', icon: Compass },
+  { id: 'compare', label: 'Cross-Doc Compare', icon: GitCompareArrows },
   { id: 'reports', label: 'Reports', icon: FileText },
+  { id: 'reviews', label: 'Review Management', icon: ClipboardCheck },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
