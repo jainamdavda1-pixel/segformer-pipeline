@@ -61,7 +61,7 @@ def analyze_pdf(
     except Exception as exc:
         return {
             "module": MODULE_NAME,
-            "status": "error",
+            "status": "failed",
             "document_id": str(doc_id),
             "module_version": MODULE_VERSION,
             "input_type": "pdf",
@@ -83,7 +83,7 @@ def analyze_pdf(
     except Exception as exc:
         return {
             "module": MODULE_NAME,
-            "status": "error",
+            "status": "failed",
             "document_id": str(doc_id),
             "module_version": MODULE_VERSION,
             "input_type": "pdf",
@@ -172,6 +172,7 @@ def analyze_pdf(
                     document_id=doc_id,
                     page=page_num,
                     artifacts=page_artifacts,
+                    start_index=len(all_findings) + 1,
                     session_id=session_id,
                 )
 
@@ -212,9 +213,9 @@ def analyze_pdf(
         doc.close()
 
     if pages_processed == 0:
-        overall_status = "error"
+        overall_status = "failed"
     elif pages_failed > 0:
-        overall_status = "partial_success"
+        overall_status = "partial"
     else:
         overall_status = "success"
 

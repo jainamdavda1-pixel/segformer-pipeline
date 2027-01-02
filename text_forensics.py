@@ -1,5 +1,5 @@
 """
-DocuTrust - Member 2: OCR and Textual Forensics
+DocuTrust - OCR and Textual Forensics
 Standalone starter module. Designed for integration by the DocuTrust team.
 
 Bounding-box convention: [x_min, y_min, x_max, y_max] in pixels
@@ -365,16 +365,16 @@ def analyze_document(file_path: str, document_id: str = "doc_001",
     }
 
     if not path.exists() or not path.is_file():
-        result["status"] = "error"
+        result["status"] = "failed"
         result["errors"].append({"code": "FILE_NOT_FOUND", "message": "Input file does not exist."})
         return result
     if path.suffix.lower() not in SUPPORTED_SUFFIXES:
-        result["status"] = "error"
+        result["status"] = "unsupported"
         result["errors"].append({"code": "UNSUPPORTED_FILE", "message": "Only PDF and supported image files are accepted."})
         return result
 
     def fail(code: str, message: str) -> dict:
-        result["status"] = "error"
+        result["status"] = "failed"
         result["errors"].append({"code": code, "message": message})
         return result
 
@@ -413,12 +413,12 @@ def analyze_document(file_path: str, document_id: str = "doc_001",
                                  "message": type(exc).__name__})
 
     if result["errors"]:
-        result["status"] = "partial_success" if result["extracted_text"] else "error"
+        result["status"] = "partial" if result["extracted_text"] else "failed"
     return result
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DocuTrust Member 2 OCR and textual forensics")
+    parser = argparse.ArgumentParser(description="DocuTrust OCR and textual forensics")
     parser.add_argument("file", help="Path to a PDF or image")
     parser.add_argument("--document-id", default="doc_001")
     parser.add_argument("--lang", default="en")

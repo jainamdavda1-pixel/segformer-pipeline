@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --color-navy-950: #08101d;
+  --color-navy-900: #0b1526;
+  --color-canvas: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1e40af;
+  --color-teal: #0f766e;
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom slim trackless scrollbars */
+.dt-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dt-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dt-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.dt-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,10 @@
+[project]
+name = "docutrust"
+version = "1.0.0"
+description = "DocuTrust – Explainable and Evidence-Based Document Tampering Detection and Localisation System"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -46,11 +46,19 @@ def _clamp_bbox_xyxy(region: dict[str, Any], width: int | None, height: int | No
     return [x1, y1, x2, y2]
 
 
-def _format_evidence_id(page: int, idx: int, session_id: str | None = None) -> str:
-    if session_id:
-        clean_session = "".join(c if c.isalnum() or c in "-_" else "_" for c in str(session_id).strip())
-        return f"VIS-{clean_session}-P{int(page):02d}-{idx:03d}"
-    return f"VIS-P{int(page):02d}-{idx:03d}"
+def _format_evidence_id(idx: int) -> str:
+    """Format evidence ID matching Evidence Fusion's FINDING_SCHEMA pattern ^[A-Z]{2,5}-[0-9]{3}$."""
+    if idx < 1 or idx > 999:
+        raise ValueError(f"Evidence index {idx} out of 3-digit range [1, 999].")
+    return f"VIS-{int(idx):03d}"
+
+
+def _infer_severity(confidence: float) -> str:
+    if confidence >= 0.75:
+        return "high"
+    if confidence >= 0.45:
+        return "medium"
+    return "low"
 
 
 def to_evidence_response(
@@ -59,6 +67,7 @@ def to_evidence_response(
     page: int = 1,
     module_version: str = MODULE_VERSION,
     artifacts: dict[str, Any] | None = None,
+    start_index: int = 1,
     session_id: str | None = None,
 ) -> dict[str, Any]:
     """Convert an `analyze_document` result dict into the shared DocuTrust evidence contract."""
@@ -82,18 +91,20 @@ def to_evidence_response(
     regions = localisation.get("regions", [])
 
     findings = []
-    for idx, region in enumerate(regions, start=1):
+    for offset, region in enumerate(regions):
         conf_info = region.get("confidence", {})
         mean_prob = conf_info.get("mean_probability")
+        conf_val = round(max(0.0, min(1.0, float(mean_prob if mean_prob is not None else 0.0))), 4)
         finding: dict[str, Any] = {
-            "evidence_id": _format_evidence_id(page, idx, session_id=session_id),
-            "type": "suspicious_visual_region",
+            "evidence_id": _format_evidence_id(start_index + offset),
+            "type": "tampered_region",
             "description": (
-                "A suspicious visual region was detected by pixel-level tampering segmentation."
+                "An image model flagged a region that looks visually different."
             ),
             "page": int(page),
             "bbox": _clamp_bbox_xyxy(region, width, height),
-            "confidence": round(float(mean_prob), 4) if mean_prob is not None else None,
+            "confidence": conf_val,
+            "severity": _infer_severity(conf_val),
             "source": source,
             "limitations": (
                 "Visual prediction alone does not establish forgery; "
@@ -137,12 +148,18 @@ def to_error_evidence_response(
     page: int = 1,
     module_version: str = MODULE_VERSION,
     error_code: str | None = None,
+    status: str | None = None,
 ) -> dict[str, Any]:
     """Format a failure into the shared DocuTrust evidence contract without fabricating findings."""
     code = error_code or (type(error).__name__ if isinstance(error, Exception) else "VisualForensicsError")
+    msg = str(error)
+    resolved_status = status
+    if resolved_status not in ("failed", "unsupported"):
+        lowered = msg.lower()
+        resolved_status = "unsupported" if ("unsupported" in lowered or "pdf files are not directly supported" in lowered) else "failed"
     return {
         "module": MODULE_NAME,
-        "status": "error",
+        "status": resolved_status,
         "document_id": str(document_id or "doc_unknown"),
         "module_version": str(module_version),
         "assessment": "inconclusive",
@@ -150,7 +167,7 @@ def to_error_evidence_response(
         "errors": [
             {
                 "code": code,
-                "message": str(error),
+                "message": msg,
                 "page": int(page),
             }
         ],

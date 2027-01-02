@@ -1,4 +1,4 @@
-"""Integration adapters for DocuTrust backend (Member 5) and evidence fusion (Member 4)."""
+"""Integration adapters for DocuTrust backend (Application Backend) and evidence fusion (Evidence Fusion)."""
 from .artifact_manager import ArtifactManager
 from .evidence_adapter import (
     MODULE_NAME,

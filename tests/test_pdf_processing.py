@@ -114,9 +114,9 @@ class TestPDFProcessing(unittest.TestCase):
             self.assertEqual(res["pages_failed"], 0)
             self.assertEqual(res["assessment"], "suspicious_regions_detected")
 
-            # Evidence IDs globally unique across pages
+            # Evidence IDs globally unique across pages and matching ^[A-Z]{2,5}-[0-9]{3}$
             ids = [f["evidence_id"] for f in res["findings"]]
-            self.assertEqual(ids, ["VIS-P01-001", "VIS-P02-001", "VIS-P02-002"])
+            self.assertEqual(ids, ["VIS-001", "VIS-002", "VIS-003"])
             self.assertEqual([f["page"] for f in res["findings"]], [1, 2, 2])
 
             # Coordinate mapping: [64, 64, 128, 128] in 512x512 -> [90, 90, 180, 180] in 720x720 px
@@ -150,14 +150,14 @@ class TestPDFProcessing(unittest.TestCase):
 
             # Missing PDF
             missing_res = analyze_pdf(tmp_path / "missing.pdf", document_id="doc_missing")
-            self.assertEqual(missing_res["status"], "error")
+            self.assertEqual(missing_res["status"], "failed")
             self.assertEqual(missing_res["findings"], [])
 
             # Corrupted PDF
             corrupt_path = tmp_path / "corrupt.pdf"
             corrupt_path.write_bytes(b"%PDF-1.4\ncorrupted_binary_garbage")
             corrupt_res = analyze_pdf(corrupt_path, document_id="doc_corrupt")
-            self.assertEqual(corrupt_res["status"], "error")
+            self.assertEqual(corrupt_res["status"], "failed")
 
             # Encrypted PDF
             enc_path = _create_synthetic_pdf(tmp_path / "enc.pdf", num_pages=1, encrypt_password="secret")
@@ -197,11 +197,11 @@ class TestPDFProcessing(unittest.TestCase):
                     predictor=_PageAwareMockPredictor(),
                 )
 
-            self.assertEqual(res["status"], "partial_success")
+            self.assertEqual(res["status"], "partial")
             self.assertEqual(res["pages_processed"], 1)
             self.assertEqual(res["pages_failed"], 1)
             self.assertEqual(len(res["findings"]), 1)
-            self.assertEqual(res["findings"][0]["evidence_id"], "VIS-P01-001")
+            self.assertEqual(res["findings"][0]["evidence_id"], "VIS-001")
             self.assertEqual(len(res["errors"]), 1)
             self.assertEqual(res["errors"][0]["page"], 2)
 

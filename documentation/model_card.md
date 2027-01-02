@@ -19,6 +19,6 @@
 - **Confidence:** Uncalibrated region-level mean predicted probability (`[0, 1]`).
 
 ## Intended Use & Limitations
-- **Intended use:** Research-prototype triage signal for DocuTrust Member 4 Evidence Fusion.
+- **Intended use:** Research-prototype triage signal for DocuTrust Evidence Fusion Evidence Fusion.
 - **Out-of-scope use:** Standalone automated fraud or authenticity decisions.
 - **Known limitations:** High genuine-document false-positive rate (`57.85%` in document-level rerun; `58.71%` in original aggregate) and low pixel-level Dice (`0.31515`). An empty finding (`inconclusive`) is not proof of authenticity.

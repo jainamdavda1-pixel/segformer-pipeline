@@ -1,8 +1,8 @@
-# DocuTrust Visual Forensics (Member 1)
+# DocuTrust Visual Forensics (Visual Forensics)
 
 **Explainable and Evidence-Based Document Tampering Detection and Localisation System** — Visual Forensics module (`segformer-pipeline`).
 
-This module provides pixel-level tampering probability maps, binary localisation masks, `[x1, y1, x2, y2]` bounding boxes in original document coordinates, visualisations, and a standardised DocuTrust evidence JSON response for **Member 4 (Evidence Fusion & Local LLM Explanation)** and **Member 5 (Application Backend)**.
+This module provides pixel-level tampering probability maps, binary localisation masks, `[x1, y1, x2, y2]` bounding boxes in original document coordinates, visualisations, and a standardised DocuTrust evidence JSON response for **Evidence Fusion & Local LLM Explanation** and **Application Backend**.
 
 ---
 

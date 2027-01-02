@@ -1,4 +1,4 @@
-"""Unit and integration tests for DocuTrust Visual Forensics (Member 1)."""
+"""Unit and integration tests for DocuTrust Visual Forensics (Visual Forensics)."""
 from __future__ import annotations
 
 import hashlib
@@ -162,15 +162,14 @@ class TestDocuTrustVisualForensics(unittest.TestCase):
             self.assertEqual(ev["document_id"], "doc_001")
             self.assertEqual(ev["module_version"], MODULE_VERSION)
             self.assertEqual(len(ev["findings"]), 2)
-            self.assertEqual([f["evidence_id"] for f in ev["findings"]], ["VIS-P02-001", "VIS-P02-002"])
+            self.assertEqual([f["evidence_id"] for f in ev["findings"]], ["VIS-001", "VIS-002"])
             self.assertEqual(ev["findings"][0]["page"], 2)
             self.assertEqual(ev["findings"][0]["source"], "segformer_b0")
             self.assertEqual(len(ev["findings"][0]["bbox"]), 4)
             self.assertEqual(ev["errors"], [])
 
-            # Session-scoped IDs and multi-page uniqueness
-            ev_p1 = to_evidence_response(res, document_id="doc_001", page=1, session_id="s42")
-            self.assertEqual([f["evidence_id"] for f in ev_p1["findings"]], ["VIS-s42-P01-001", "VIS-s42-P01-002"])
+            ev_p1 = to_evidence_response(res, document_id="doc_001", page=1, start_index=3)
+            self.assertEqual([f["evidence_id"] for f in ev_p1["findings"]], ["VIS-003", "VIS-004"])
 
             # Artifact saving check
             files = res["artifacts"]["files"]
@@ -203,13 +202,13 @@ class TestDocuTrustVisualForensics(unittest.TestCase):
                 page=1,
                 predictor=_FailingPredictor(),
             )
-            self.assertEqual(ev["status"], "error")
+            self.assertEqual(ev["status"], "failed")
             self.assertEqual(ev["findings"], [])
             self.assertEqual(len(ev["errors"]), 1)
             self.assertIn("Simulated model inference failure", ev["errors"][0]["message"])
 
             err_ev = to_error_evidence_response(RuntimeError("boom"), document_id="doc_err")
-            self.assertEqual(err_ev["status"], "error")
+            self.assertEqual(err_ev["status"], "failed")
             self.assertEqual(err_ev["errors"][0]["code"], "RuntimeError")
 
     def test_09_artifact_manager_unique_filenames(self) -> None:

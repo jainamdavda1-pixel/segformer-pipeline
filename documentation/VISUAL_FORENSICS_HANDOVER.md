@@ -1,4 +1,4 @@
-# Member 1 Handover — Visual Forensics & Tampering Localisation
+# Visual Forensics Handover — Visual Forensics & Tampering Localisation
 
 ## 1. What Was Already Implemented
 - Trained `SegFormer-B0` (`nvidia/mit-b0`, 2 classes, epoch 10, `best_val_dice = 0.366355`) at `checkpoints/segformer_best.pth`.
@@ -16,15 +16,15 @@
 - `integration/__init__.py`, `integration/evidence_adapter.py`, `integration/artifact_manager.py`
 - `pdf_processing/__init__.py`, `pdf_processing/pdf_renderer.py`, `pdf_processing/pdf_analyzer.py`
 - `tests/__init__.py`, `tests/test_visual_forensics_integration.py`, `tests/test_pdf_processing.py`
-- `README.md`, `documentation/model_card.md`, `documentation/evaluation_report.md`, `documentation/MEMBER_1_HANDOVER.md`
+- `README.md`, `documentation/model_card.md`, `documentation/evaluation_report.md`, `documentation/VISUAL_FORENSICS_HANDOVER.md`
 
-## 4. How Member 4 (Evidence Fusion) Should Consume the Output
+## 4. How Evidence Fusion Should Consume the Output
 Call `analyze_for_evidence(...)` or `integration.evidence_adapter.to_evidence_response(...)`. Consume `findings[]`:
 - Each finding has `evidence_id` (`VIS-P01-001`, `VIS-P01-002`, `VIS-P02-001`, or `VIS-<session_id>-P01-001` when `session_id` is passed), `type` (`suspicious_visual_region`), `page`, `bbox` (`[x1, y1, x2, y2]` in original image pixels), `confidence` (uncalibrated region-level mean probability), `source` (`segformer_b0`), and `limitations`.
 - When `findings` is `[]` and `assessment` is `"inconclusive"`, do **not** treat it as proof of authenticity.
 - When `status` is `"error"`, inspect `errors[]` and treat visual evidence as unavailable.
 
-## 5. How Member 5 (Backend / FastAPI) Should Invoke the Module
+## 5. How Application Backend (FastAPI) Should Invoke the Module
 For single images, call `analyze_for_evidence(...)`. For multi-page PDFs, call `analyze_pdf(...)` directly:
 ```python
 from fastapi import FastAPI, UploadFile
@@ -98,4 +98,4 @@ async def analyze_visual(file: UploadFile, document_id: str = "doc_001", session
 ## 8. Remaining Limitations & Pending Integration Items
 - Held-out test Dice is `0.31515` and genuine-document FPR is `57.85%` (`1,153/1,993`), so outputs are advisory triage signals only.
 - `unet_final_snapshot.pth` is not bundled in `checkpoints/`; U-Net remains a comparison baseline only.
-- Member 5 must render multi-page PDFs into per-page images before calling `analyze_for_evidence()`.
+- Application Backend must render multi-page PDFs into per-page images before calling `analyze_for_evidence()`.

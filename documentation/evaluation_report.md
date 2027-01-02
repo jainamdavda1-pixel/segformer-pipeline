@@ -23,4 +23,4 @@
 ## Interpretation & Limitations
 - SegFormer-B0 outperforms U-Net on combined test Dice, IoU, precision, and genuine-document FPR, so it is retained as the primary integration candidate.
 - Neither model is reliable enough for standalone document authenticity verification.
-- Visual predictions must be fused with complementary forensic signals (Member 4) and treated as advisory triage evidence only.
+- Visual predictions must be fused with complementary forensic signals (Evidence Fusion) and treated as advisory triage evidence only.
